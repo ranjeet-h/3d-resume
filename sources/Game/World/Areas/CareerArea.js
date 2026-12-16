@@ -4,7 +4,8 @@ import { color, float, Fn, luminance, max, mix, positionGeometry, step, texture,
 import gsap from 'gsap'
 import { clamp } from 'three/src/math/MathUtils.js'
 import { Area } from './Area.js'
-import careerData, { presentYear } from '../../../data/career.js'
+import careerData, { presentYear, details as careerDetails } from '../../../data/career.js'
+import { InfoBoard } from '../../InfoBoard.js'
 
 export class CareerArea extends Area
 {
@@ -24,6 +25,7 @@ export class CareerArea extends Area
         this.setSounds()
         this.setLines()
         this.setYears()
+        this.setBoards()
         this.setAchievement()
     }
 
@@ -294,6 +296,81 @@ export class CareerArea extends Area
         // this.game.scene.add(mesh)
     }
 
+    setBoards()
+    {
+        // One info board per job, on the far side of the road (seen from the camera). Only the closest one is shown.
+        const accents = { blue: '#5390ff', orange: '#ff8039', purple: '#b65fff', green: '#7be38a' }
+
+        this.boards = { items: [], active: null }
+
+        for(const line of this.lines.items)
+        {
+            const key = line.group.userData.texture
+            const job = careerData[key]
+            const detail = careerDetails[key]
+            if(!job || !detail)
+                continue
+
+            const span = Math.min(line.size, 6)
+            const board = {}
+            board.centerZ = line.origin.z - span * 0.5
+            board.halfRange = span * 0.5 + 3
+            board.instance = new InfoBoard({
+                width: 6.4,
+                height: 4,
+                title: job.company,
+                subtitle: `${job.role}  ·  ${detail.dates}`,
+                meta: detail.location,
+                bullets: detail.bullets,
+                chips: detail.tech,
+                accent: accents[line.color] ?? '#b65fff',
+                // Screen-left of the road for the default camera (azimuth 45deg): towards -x and +z
+                position: new THREE.Vector3(line.origin.x - 4.6, 3.2, board.centerZ + 4.6)
+            })
+
+            this.boards.items.push(board)
+        }
+
+        // The area stops updating when it leaves the view, so hide the board then
+        this.events.on('frustumOut', () =>
+        {
+            if(this.boards.active)
+            {
+                this.boards.active.instance.hide()
+                this.boards.active = null
+            }
+        })
+    }
+
+    updateBoards()
+    {
+        // Closest board in range, only while the car is in the area
+        let closest = null
+        let closestDistance = Infinity
+
+        if(this.isIn)
+        {
+            for(const board of this.boards.items)
+            {
+                const distance = Math.abs(this.game.player.position.z - board.centerZ)
+                if(distance < board.halfRange && distance < closestDistance)
+                {
+                    closest = board
+                    closestDistance = distance
+                }
+            }
+        }
+
+        if(closest !== this.boards.active)
+        {
+            if(this.boards.active)
+                this.boards.active.instance.hide()
+            if(closest)
+                closest.instance.show()
+            this.boards.active = closest
+        }
+    }
+
     setAchievement()
     {
         this.events.on('boundingIn', () =>
@@ -304,6 +381,8 @@ export class CareerArea extends Area
 
     update()
     {
+        this.updateBoards()
+
         // Lines
         for(const line of this.lines.items)
         {
