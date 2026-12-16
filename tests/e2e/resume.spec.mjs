@@ -67,18 +67,23 @@ test('resume data served by the game', async() =>
 {
     const data = await page.evaluate(async() =>
     {
-        const [ projects, lab, social, career ] = await Promise.all([
+        const [ projects, lab, social, career, chapters, facts ] = await Promise.all([
             import('/data/projects.js'),
             import('/data/lab.js'),
             import('/data/social.js'),
             import('/data/career.js'),
+            import('/data/chapters.js'),
+            import('/data/facts.js'),
         ])
         return {
             projects: projects.default.map((p) => p.title),
             lab: lab.default.map((p) => p.title),
             social: social.default,
             career: Object.values(career.default).map((j) => j.start),
-            all: JSON.stringify([ projects.default, lab.default, social.default, career.default ]),
+            chapters: chapters.default.map((c) => c.area),
+            stats: facts.stats.map((s) => s.value),
+            reveal: career.default.careerOnlineTeacher.role,
+            all: JSON.stringify([ projects.default, lab.default, social.default, career.default, career.details, chapters.default, facts ]),
         }
     })
     expect(data.projects).toHaveLength(5)
@@ -86,6 +91,11 @@ test('resume data served by the game', async() =>
     expect(data.lab).toHaveLength(8)
     expect(data.social.map((s) => s.name ?? s.title)).toEqual(expect.arrayContaining([ expect.stringMatching(/mail/i), expect.stringMatching(/github/i), expect.stringMatching(/linkedin/i) ]))
     expect(data.career).toHaveLength(4)
+    expect(data.chapters).toEqual([ 'landing', 'career', 'projects', 'lab', 'cookie', 'achievements', 'social' ])
+    expect(data.stats).toEqual([ '5.5', '1M+', '50+', '5', '19M' ])
+    // At Reveal HealthTech the role is Frontend Engineer, not a lead role
+    expect(data.reveal).toBe('Frontend Engineer')
+    expect(data.all).not.toMatch(/\blead(s|ing)?\b|\bled\b/i)
     expect(PHONE_RE.test(data.all)).toBe(false)
 })
 

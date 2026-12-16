@@ -13,7 +13,7 @@ const labels = {
     careerHetic:           [ 316, 60, [ 'ZEALIT SOLUTIONS', 'REACT DEV INTERN' ] ],
     careerUzik:            [ 168, 60, [ 'STACKERA', 'SOFTWARE DEV' ] ],
     careerImmersiveGarden: [ 340, 60, [ 'RECRUITERFLOW', 'FRONTEND DEVELOPER' ] ],
-    careerOnlineTeacher:   [ 332, 92, [ 'REVEAL HEALTHTECH', 'SOFTWARE ENGINEER', 'LEADS FRONTEND' ] ],
+    careerOnlineTeacher:   [ 332, 92, [ 'REVEAL HEALTHTECH', 'FRONTEND ENGINEER', 'HIPAA PLATFORM' ] ],
 }
 
 async function measure(text, size, weight)

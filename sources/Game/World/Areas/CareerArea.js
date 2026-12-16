@@ -316,16 +316,17 @@ export class CareerArea extends Area
             board.centerZ = line.origin.z - span * 0.5
             board.halfRange = span * 0.5 + 3
             board.instance = new InfoBoard({
-                width: 6.4,
-                height: 4,
+                width: 6,
+                height: 3.9,
                 title: job.company,
                 subtitle: `${job.role}  ·  ${detail.dates}`,
                 meta: detail.location,
                 bullets: detail.bullets,
                 chips: detail.tech,
                 accent: accents[line.color] ?? '#b65fff',
-                // Screen-left of the road for the default camera (azimuth 45deg): towards -x and +z
-                position: new THREE.Vector3(line.origin.x - 4.6, 3.2, board.centerZ + 4.6)
+                // Screen-left of the road for the default camera (azimuth 45deg): towards -x and +z.
+                // Kept low and close so it stays in the sharp middle band of the tilt-shift blur
+                position: new THREE.Vector3(line.origin.x - 3.7, 2.3, board.centerZ + 3.7)
             })
 
             this.boards.items.push(board)

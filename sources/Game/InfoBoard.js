@@ -152,13 +152,13 @@ export class InfoBoard
 
         // Title
         c.fillStyle = '#ffffff'
-        c.font = '700 66px "Pally-Bold", "Nunito", sans-serif'
+        c.font = '700 62px "Pally-Bold", "Nunito", sans-serif'
         c.fillText(title, left, y)
 
         // Subtitle (role + dates)
-        y += 54
+        y += 50
         c.fillStyle = accent
-        c.font = '700 40px "Pally-Bold", "Nunito", sans-serif'
+        c.font = '700 38px "Pally-Bold", "Nunito", sans-serif'
         c.fillText(subtitle, left, y)
 
         // Meta (location)
@@ -172,15 +172,15 @@ export class InfoBoard
 
         // Bullets
         y += 30
-        c.font = '500 37px "Pally-Medium", "Nunito", sans-serif'
+        c.font = '500 34px "Pally-Medium", "Nunito", sans-serif'
         for(const bullet of bullets)
         {
             const lines = this.wrap(bullet, maxWidth - 36)
-            y += 50
+            y += 44
 
             c.fillStyle = accent
             c.beginPath()
-            c.arc(left + 8, y - 12, 7, 0, Math.PI * 2)
+            c.arc(left + 8, y - 11, 6, 0, Math.PI * 2)
             c.fill()
 
             c.fillStyle = '#f4ecff'
@@ -188,7 +188,7 @@ export class InfoBoard
             {
                 c.fillText(lines[i], left + 36, y)
                 if(i < lines.length - 1)
-                    y += 44
+                    y += 39
             }
         }
 

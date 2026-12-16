@@ -243,6 +243,17 @@ export class Chapters
         this.updateBeaconTarget()
     }
 
+    // Where a chapter is: its own target if it has one, otherwise the area's respawn point
+    getPoint(item)
+    {
+        if(item.target)
+            return item.target
+
+        const respawn = this.game.respawns.getByName(item.area)
+        return respawn ? { x: respawn.position.x, z: respawn.position.z } : null
+
+    }
+
     // ---------- Beacon (marks the next stop) ----------
 
     setBeacon()
@@ -296,15 +307,15 @@ export class Chapters
         if(this.beacon.targetId === current.id)
             return
 
-        const respawn = this.game.respawns.getByName(current.area)
-        if(!respawn)
+        const point = this.getPoint(current)
+        if(!point)
         {
             this.beacon.group.visible = false
             return
         }
 
         this.beacon.targetId = current.id
-        this.beacon.group.position.set(respawn.position.x, 0, respawn.position.z)
+        this.beacon.group.position.set(point.x, 0, point.z)
         this.beacon.group.visible = true
 
         gsap.fromTo(this.beacon.group.scale, { x: 0.01, y: 0.01, z: 0.01 }, { x: 1, y: 1, z: 1, duration: 1, ease: 'back.out(2)', overwrite: true })
@@ -328,7 +339,7 @@ export class Chapters
             <div class="finale-card">
                 <div class="finale-kicker">All ${this.items.length} chapters done</div>
                 <div class="finale-title">That's the full resume.</div>
-                <p class="finale-text">Ranjeet Harishchandre, Senior Full Stack Engineer. 5.5 years building React, Next.js and TypeScript products, leading frontend architecture, and open-sourcing the rest.</p>
+                <p class="finale-text">Ranjeet Harishchandre, Senior Full Stack Engineer. 5.5 years building React, Next.js and TypeScript products, building healthcare-grade frontends, and open-sourcing the rest.</p>
                 <div class="finale-links">${links}</div>
                 <button type="button" class="finale-close">Keep exploring</button>
             </div>
@@ -379,16 +390,20 @@ export class Chapters
             if(item.done)
                 continue
 
-            const respawn = this.game.respawns.getByName(item.area)
-            if(!respawn)
+            const point = this.getPoint(item)
+            if(!point)
                 continue
 
             const area = this.game.world.areas[item.area]
-            const distance = Math.hypot(respawn.position.x - position.x, respawn.position.z - position.z)
+            const distance = Math.hypot(point.x - position.x, point.z - position.z)
 
             // Areas are only about 13 m apart: use their own bounding zone when they have one
             const hasZone = area && area.references.items.has('zoneBounding')
-            const arrived = hasZone ? area.isIn : distance < ARRIVE_RADIUS
+            let arrived = hasZone ? area.isIn : distance < (item.target?.radius ?? ARRIVE_RADIUS)
+
+            // A chapter with its own target also counts when the car is within that target
+            if(item.target && distance < item.target.radius)
+                arrived = true
 
             if(arrived)
                 this.complete(item)

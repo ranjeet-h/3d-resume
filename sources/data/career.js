@@ -13,7 +13,7 @@ export default {
     careerHetic:           { company: 'Zealit Solutions',  role: 'React Developer Intern',       start: 2021.0,  end: 2021.5  },
     careerUzik:            { company: 'Stackera',          role: 'Associate Software Developer', start: 2021.5,  end: 2022.58 },
     careerImmersiveGarden: { company: 'Recruiterflow',     role: 'Frontend Developer',           start: 2022.58, end: 2025.5  },
-    careerOnlineTeacher:   { company: 'Reveal HealthTech', role: 'Software Engineer',            start: 2025.58 },
+    careerOnlineTeacher:   { company: 'Reveal HealthTech', role: 'Frontend Engineer',            start: 2025.58 },
 }
 
 // Board content shown next to each stone (same keys as above). Facts come from the resume
@@ -52,7 +52,7 @@ export const details = {
         dates: 'Aug 2025 – Present',
         location: 'Bangalore',
         bullets: [
-            'Leads frontend architecture for Ecares, a HIPAA-compliant healthcare platform.',
+            'Builds the frontend for Ecares, a HIPAA-compliant healthcare platform.',
             'Owns components, performance and WCAG accessibility.',
             'Conducted 50+ technical interviews.'
         ],

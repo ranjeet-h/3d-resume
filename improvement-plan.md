@@ -103,7 +103,7 @@ so there is no `areas.glb` rewrite and no new model files.
        ported the SPSQ jQuery trading platform to an Electron + React desktop app (Windows/macOS/Linux).
      - Recruiterflow (Aug 2022 to Jun 2025): redesigned the application form used by 1M+ users a week; "React islands"
        approach to modernise a server-rendered Jinja app; AI writing assistant (OpenAI, Bard) and voice-driven navigation.
-     - Reveal HealthTech (Aug 2025 to now): leads frontend architecture for Ecares (HIPAA-compliant); ShadCN, Tailwind,
+     - Reveal HealthTech (Aug 2025 to now): frontend engineer on Ecares (HIPAA-compliant); ShadCN, Tailwind,
        TanStack Query/Router, Zustand; WCAG; 50+ technical interviews.
    - **Tech-stack chips:** small extruded badges (React, Next.js, TypeScript, Electron, ...) floating above each stone.
    - **Year ticks** along the road (2021 to 2026) and a "you are here" marker that follows the car (the counter already exists).

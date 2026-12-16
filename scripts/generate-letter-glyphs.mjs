@@ -1,4 +1,4 @@
-// Generates sources/data/letterGlyphs.json: A–Z outlines of Nunito Black (SIL Open Font License 1.1),
+// Generates sources/data/letterGlyphs.json: A–Z, 0–9 and a few symbols (+ . ~ %) outlines of Nunito Black (SIL Open Font License 1.1),
 // used by LandingArea to build the 3D name letters. Run with `npm run glyphs`.
 import opentype from 'opentype.js'
 import fs from 'node:fs'
@@ -12,7 +12,7 @@ const font = opentype.parse(buffer.buffer.slice(buffer.byteOffset, buffer.byteOf
 const round = (n) => Math.round(n * 10) / 10
 const glyphs = {}
 
-for(const char of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ')
+for(const char of 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+.%')
 {
     const glyph = font.charToGlyph(char)
     // y is flipped by opentype.js (screen space), we flip it back so y points up

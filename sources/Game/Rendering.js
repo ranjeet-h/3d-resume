@@ -85,6 +85,7 @@ export class Rendering
         this.bloomPass.smoothWidth.value = 1
 
         this.cheapDOFPass = cheapDOF(renderOutput(scenePass))
+        this.cheapDOFPass.start.value = 0.27 // Sharp band a bit taller than the original (0.2), in-world text must stay readable
 
         // Quality
         const qualityChange = (level) =>

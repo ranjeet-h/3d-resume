@@ -36,6 +36,8 @@ export default [
     {
         id: 'proof',
         area: 'achievements',
+        // The numbers, education and paper are on the plaza south of the fountain, by the pond
+        target: { x: 65, z: 28, radius: 10 },
         title: 'Proof',
         caption: 'Numbers, education and published work.'
     },
