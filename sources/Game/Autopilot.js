@@ -397,6 +397,14 @@ export class Autopilot
             return
         }
 
+        // Facing away from the waypoint: back up while turning instead of making a wide arc into the scenery
+        if(Math.abs(difference) > 2.2 && distance > 4)
+        {
+            controls.accelerating = -0.6
+            controls.steering = Math.sign(difference)
+            return
+        }
+
         controls.steering = - Math.max(-1, Math.min(1, difference * 2.2))
 
         // Slow down in corners and when close to the end of the leg

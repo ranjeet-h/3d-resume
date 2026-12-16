@@ -62,14 +62,42 @@ for(let j = 0; j < N; j++)
     }
 }
 
-// Keep away from blocked cells (the car is about 2 units wide = 5 cells)
+// Solid things that are not on the map image: the sign boards (sources/data/boards.js) and the runtime props.
+// Cells inside these circles get a very high cost, so the route goes around them.
+const { default: boards } = await import(path.join(root, 'sources/data/boards.js'))
+const obstacles = [
+    ...boards.map(board => ({ x: board.x, z: board.z, r: 4.2 })),
+    { x: 43.6, z: 36.2, r: 2.2 }, // Start here sign
+    { x: 7, z: 34.6, r: 2.2 }, // Skills forge rack sign
+    { x: 10.5, z: 31.5, r: 3.2 }, // Cookie oven
+    { x: 70.2, z: 26.6, r: 3.8 }, // GitHub wall
+]
+for(const obstacle of obstacles)
+{
+    const [ ci, cj ] = toCell(obstacle.x, obstacle.z)
+    const reachCells = Math.ceil(obstacle.r / CELL)
+    for(let dj = -reachCells; dj <= reachCells; dj++)
+    {
+        for(let di = -reachCells; di <= reachCells; di++)
+        {
+            const i = ci + di
+            const j = cj + dj
+            if(i < 0 || j < 0 || i >= N || j >= N || Math.hypot(di, dj) * CELL > obstacle.r)
+                continue
+            if(cost[j * N + i] !== Infinity)
+                cost[j * N + i] = Math.max(cost[j * N + i], 400)
+        }
+    }
+}
+
+// Keep away from blocked cells and solid props (trees cost 40 or more); the car is about 2 units wide = 5 cells
 const padded = Float32Array.from(cost)
 const reach = 4
 for(let j = 0; j < N; j++)
 {
     for(let i = 0; i < N; i++)
     {
-        if(cost[j * N + i] !== Infinity)
+        if(cost[j * N + i] !== Infinity && cost[j * N + i] < 40)
             continue
 
         for(let dj = -reach; dj <= reach; dj++)
