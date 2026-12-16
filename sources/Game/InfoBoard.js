@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu'
 import gsap from 'gsap'
 import { Game } from './Game.js'
+import { drawInfoCard } from './utilities/infoCard.js'
 
 /**
  * A floating information panel drawn on a canvas (title, subtitle, bullets, chips).
@@ -82,148 +83,9 @@ export class InfoBoard
         this.baseScale = 1
     }
 
-    roundedRect(x, y, w, h, r)
-    {
-        const c = this.context
-        c.beginPath()
-        c.moveTo(x + r, y)
-        c.arcTo(x + w, y, x + w, y + h, r)
-        c.arcTo(x + w, y + h, x, y + h, r)
-        c.arcTo(x, y + h, x, y, r)
-        c.arcTo(x, y, x + w, y, r)
-        c.closePath()
-    }
-
-    wrap(text, maxWidth)
-    {
-        const words = text.split(' ')
-        const lines = []
-        let line = ''
-
-        for(const word of words)
-        {
-            const test = line ? `${line} ${word}` : word
-            if(this.context.measureText(test).width > maxWidth && line)
-            {
-                lines.push(line)
-                line = word
-            }
-            else
-                line = test
-        }
-        if(line)
-            lines.push(line)
-
-        return lines
-    }
-
     draw()
     {
-        const c = this.context
-        const W = this.canvas.width
-        const H = this.canvas.height
-        const { title, subtitle, meta, bullets, chips, accent } = this.content
-        const pad = 44
-
-        c.clearRect(0, 0, W, H)
-
-        // Panel
-        this.roundedRect(6, 6, W - 12, H - 12, 36)
-        c.fillStyle = '#1d1721'
-        c.fill()
-        c.lineWidth = 6
-        c.strokeStyle = accent
-        c.stroke()
-
-        // Accent stripe
-        c.save()
-        this.roundedRect(6, 6, W - 12, H - 12, 36)
-        c.clip()
-        c.fillStyle = accent
-        c.fillRect(6, 6, 20, H - 12)
-        c.restore()
-
-        const left = pad + 22
-        const maxWidth = W - left - pad
-        let y = pad + 56
-
-        c.textBaseline = 'alphabetic'
-        c.textAlign = 'left'
-
-        // Title
-        c.fillStyle = '#ffffff'
-        c.font = '700 62px "Pally-Bold", "Nunito", sans-serif'
-        c.fillText(title, left, y)
-
-        // Subtitle (role + dates)
-        y += 50
-        c.fillStyle = accent
-        c.font = '700 38px "Pally-Bold", "Nunito", sans-serif'
-        c.fillText(subtitle, left, y)
-
-        // Meta (location)
-        if(meta)
-        {
-            y += 42
-            c.fillStyle = 'rgba(255, 255, 255, 0.6)'
-            c.font = '500 32px "Pally-Medium", "Nunito", sans-serif'
-            c.fillText(meta, left, y)
-        }
-
-        // Bullets
-        y += 30
-        c.font = '500 34px "Pally-Medium", "Nunito", sans-serif'
-        for(const bullet of bullets)
-        {
-            const lines = this.wrap(bullet, maxWidth - 36)
-            y += 44
-
-            c.fillStyle = accent
-            c.beginPath()
-            c.arc(left + 8, y - 11, 6, 0, Math.PI * 2)
-            c.fill()
-
-            c.fillStyle = '#f4ecff'
-            for(let i = 0; i < lines.length; i++)
-            {
-                c.fillText(lines[i], left + 36, y)
-                if(i < lines.length - 1)
-                    y += 39
-            }
-        }
-
-        // Chips (bottom, wrapping to a second row if needed)
-        if(chips.length)
-        {
-            c.font = '700 30px "Pally-Bold", "Nunito", sans-serif'
-            const chipHeight = 50
-            const gap = 12
-            let x = left
-            let rowY = H - pad - chipHeight
-
-            const widths = chips.map(chip => c.measureText(chip).width + 36)
-            const total = widths.reduce((a, b) => a + b + gap, -gap)
-            if(total > maxWidth)
-                rowY -= chipHeight + gap
-
-            chips.forEach((chip, i) =>
-            {
-                if(x + widths[i] > left + maxWidth)
-                {
-                    x = left
-                    rowY += chipHeight + gap
-                }
-
-                this.roundedRect(x, rowY, widths[i], chipHeight, 25)
-                c.fillStyle = 'rgba(255, 255, 255, 0.12)'
-                c.fill()
-
-                c.fillStyle = '#ffffff'
-                c.fillText(chip, x + 18, rowY + 35)
-                x += widths[i] + gap
-            })
-        }
-
+        drawInfoCard(this.context, this.canvas.width, this.canvas.height, this.content)
         this.texture.needsUpdate = true
     }
 

@@ -6,6 +6,7 @@ import gsap from 'gsap'
 import { color, float, Fn, instancedBufferAttribute, instanceIndex, max, min, mix, positionGeometry, sin, step, texture, uniform, uv, vec2, vec3, vec4 } from 'three/tsl'
 import { InstancedGroup } from '../../InstancedGroup.js'
 import { Area } from './Area.js'
+import { ScoreboardSlides } from '../ScoreboardSlides.js'
 
 export class BowlingArea extends Area
 {
@@ -301,6 +302,9 @@ export class BowlingArea extends Area
         // Update materials
         this.screen.discsMesh.material = discsMaterial
         this.screen.crossesMesh.material = crossesMaterial
+
+        // Resume details sliding on the screen while nobody plays
+        this.screen.slides = new ScoreboardSlides(this.screen.group)
 
         // Strike label
         this.screen.labelStrike = this.references.items.get('labelStrike')[0]
@@ -636,6 +640,15 @@ export class BowlingArea extends Area
         {
             this.ball.speed = 0
         }
+
+        // Resume slides on the screen, the pin display only while the ball or the pins are moving (and a few seconds after).
+        // Knocked-down pins must not keep the strike/crosses display on: the screen is mainly for the resume details.
+        const moving = !ballIsSleeping || !this.pins.allSleeping
+        if(moving)
+            this.screen.lastPlayTime = this.game.ticker.elapsedScaled
+        const playing = this.screen.lastPlayTime !== undefined && this.game.ticker.elapsedScaled - this.screen.lastPlayTime < 5
+        this.screen.slides.setPlaying(playing)
+        this.screen.slides.update(this.game.ticker.delta)
 
         // Restart interactive point
         if(showRestartInteractivePoint && this.restartInteractivePoint.state === InteractivePoints.STATE_HIDDEN)

@@ -367,6 +367,15 @@ export class Chapters
 
     update()
     {
+        // No beacon during the intro (it would show through the reveal mask)
+        if(this.game.reveal.step !== 2)
+        {
+            this.beacon.group.visible = false
+            this.beacon.targetId = null
+            return
+        }
+        this.updateBeaconTarget()
+
         // Beacon animation
         if(this.beacon.group.visible)
         {

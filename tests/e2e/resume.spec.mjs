@@ -35,7 +35,14 @@ test('game boots and starts after a key press', async() =>
     // Intro screen: the world is ready first, the car/physics only exist after the start key
     await page.waitForFunction(() => !!window.game, null, { timeout: 60_000, polling: 1000 })
     await page.waitForTimeout(8000)
-    for(let i = 0; i < 3; i++) { await page.keyboard.press('ArrowUp'); await page.waitForTimeout(300) }
+    // Keep pressing until the intro accepts the input (it ignores keys while the world is still loading)
+    for(let i = 0; i < 40; i++)
+    {
+        if(await page.evaluate(() => window.game.reveal.step) >= 1)
+            break
+        await page.keyboard.press('ArrowUp')
+        await page.waitForTimeout(1500)
+    }
     await page.waitForFunction(() => !!(window.game.physicalVehicle && window.game.player), null, { timeout: 90_000, polling: 1000 })
     await page.waitForTimeout(4000)
     await page.screenshot({ path: 'test-results/01-landing.png' })
@@ -44,6 +51,9 @@ test('game boots and starts after a key press', async() =>
 
 test('car drives when a key is held', async() =>
 {
+    // Driving input is filtered until the intro reveal is over (slow at software-render fps)
+    await page.waitForFunction(() => window.game.reveal.step === 2, null, { timeout: 180_000, polling: 1000 })
+    await page.waitForTimeout(3000)
     // Software rendering in headless Chrome is slow, so hold the key until it moves (max 25 s)
     const read = () => page.evaluate(() => { const p = window.game.physicalVehicle.position; return [ p.x, p.z ] })
     const fps = await page.evaluate(() => new Promise((resolve) =>
@@ -67,13 +77,14 @@ test('resume data served by the game', async() =>
 {
     const data = await page.evaluate(async() =>
     {
-        const [ projects, lab, social, career, chapters, facts ] = await Promise.all([
+        const [ projects, lab, social, career, chapters, facts, boards ] = await Promise.all([
             import('/data/projects.js'),
             import('/data/lab.js'),
             import('/data/social.js'),
             import('/data/career.js'),
             import('/data/chapters.js'),
             import('/data/facts.js'),
+            import('/data/boards.js'),
         ])
         return {
             projects: projects.default.map((p) => p.title),
@@ -82,8 +93,10 @@ test('resume data served by the game', async() =>
             career: Object.values(career.default).map((j) => j.start),
             chapters: chapters.default.map((c) => c.area),
             stats: facts.stats.map((s) => s.value),
+            boards: boards.default.map((b) => b.id),
+            slides: boards.scoreboardSlides.length,
             reveal: career.default.careerOnlineTeacher.role,
-            all: JSON.stringify([ projects.default, lab.default, social.default, career.default, career.details, chapters.default, facts ]),
+            all: JSON.stringify([ projects.default, lab.default, social.default, career.default, career.details, chapters.default, facts, boards.default, boards.scoreboardSlides ]),
         }
     })
     expect(data.projects).toHaveLength(5)
@@ -93,6 +106,8 @@ test('resume data served by the game', async() =>
     expect(data.career).toHaveLength(4)
     expect(data.chapters).toEqual([ 'landing', 'career', 'projects', 'lab', 'cookie', 'achievements', 'social' ])
     expect(data.stats).toEqual([ '5.5', '1M+', '50+', '5', '19M' ])
+    expect(data.boards).toEqual([ 'about', 'education', 'research', 'skills', 'moreWork', 'apps', 'sideProjects', 'hire' ])
+    expect(data.slides).toBe(7)
     // At Reveal HealthTech the role is Frontend Engineer, not a lead role
     expect(data.reveal).toBe('Frontend Engineer')
     expect(data.all).not.toMatch(/\blead(s|ing)?\b|\bled\b/i)

@@ -1,0 +1,285 @@
+import { test, expect } from '@playwright/test'
+import fs from 'node:fs'
+
+// Visual tour of every resume element in the world: teleports the car next to each one, takes a screenshot
+// (test-results/visual/NN-name.png) and checks the content with code (text really drawn, data matches).
+// Screenshots are meant to be looked at, the asserts catch blank or missing elements.
+
+const OUT = 'test-results/visual'
+let page
+let shot = 0
+const errors = []
+
+test.describe.configure({ mode: 'serial' })
+test.setTimeout(600_000)
+
+const snap = async(name) =>
+{
+    const file = `${OUT}/${String(++shot).padStart(2, '0')}-${name}.png`
+    await page.screenshot({ path: file })
+    expect(fs.statSync(file).size, `${name} screenshot should not be blank`).toBeGreaterThan(40_000)
+    return file
+}
+
+// Put the car at x, z and wait for the camera to settle (software rendering is slow, about 2 fps).
+// `focus` = [x, z] points the camera at something else than the car (a board is easier to read centred).
+const goTo = async(x, z, wait = 9000, focus = null) =>
+{
+    await page.evaluate(([ x, z, focus ]) =>
+    {
+        const game = window.game
+        game.physicalVehicle.moveTo(new game.player.position.constructor(x, 2, z), 0)
+        game.view.focusPoint.magnet.active = false
+        game.view.focusPoint.isTracking = !focus
+        if(focus)
+            game.view.focusPoint.position.set(focus[0], 0, focus[1])
+    }, [ x, z, focus ])
+    await page.waitForTimeout(wait)
+}
+
+// Teleport to the respawn point in front of a board (board-<id>) or of the plaza (impactPlaza), camera on the board
+const goToRespawn = async(name, wait = 9000, focus = null) =>
+{
+    const point = await page.evaluate((name) => { const p = window.game.respawns.getByName(name).position; return [ p.x, p.z ] }, name)
+    if(!focus && name.startsWith('board-'))
+    {
+        const board = await page.evaluate((id) => { const p = window.game.world.signBoards.byId.get(id).group.position; return [ p.x, p.z ] }, name.slice(6))
+        focus = [ board[0] + 1.6, board[1] + 1.6 ]
+    }
+    await goTo(point[0], point[1], wait, focus)
+}
+
+// Share of bright pixels (= drawn text) on the current page of a sign board canvas
+const textRatio = (id) => page.evaluate((id) =>
+{
+    const board = window.game.world.signBoards.byId.get(id)
+    const { width, height } = board.canvas
+    const data = board.context.getImageData(0, 0, width, height).data
+    let bright = 0
+    for(let i = 0; i < data.length; i += 4)
+    {
+        if(data[i] + data[i + 1] + data[i + 2] > 600)
+            bright++
+    }
+    return bright / (width * height)
+}, id)
+
+const setPage = (id, index) => page.evaluate(([ id, index ]) =>
+{
+    const board = window.game.world.signBoards.byId.get(id)
+    board.pageDuration = 1e9 // stop the automatic page turning while we look
+    board.setPage(index)
+}, [ id, index ])
+
+test.beforeAll(async({ browser }) =>
+{
+    test.setTimeout(480_000) // the intro reveal is slow at software-render fps
+    fs.rmSync(OUT, { recursive: true, force: true })
+    fs.mkdirSync(OUT, { recursive: true })
+
+    page = await browser.newPage()
+    page.on('pageerror', (e) => errors.push(String(e)))
+    page.on('console', (m) => { if(m.type() === 'error') errors.push(m.text()) })
+    await page.goto('/')
+
+    await page.waitForFunction(() => !!window.game, null, { timeout: 60_000, polling: 1000 })
+    await page.waitForTimeout(8000)
+    // Keep pressing until the intro accepts the input (it ignores keys while the world is still loading)
+    for(let i = 0; i < 40; i++)
+    {
+        if(await page.evaluate(() => window.game.reveal.step) >= 1)
+            break
+        await page.keyboard.press('ArrowUp')
+        await page.waitForTimeout(1500)
+    }
+    await page.waitForFunction(() => !!(window.game.physicalVehicle && window.game.player && window.game.world.signBoards), null, { timeout: 90_000, polling: 1000 })
+    // Wait for the intro reveal to be completely over (slow at software-render fps), else shots are dark and dithered
+    await page.waitForFunction(() => window.game.reveal.step === 2, null, { timeout: 180_000, polling: 1000 })
+    await page.waitForTimeout(6000)
+    // Toasts would cover the top of the shots (the chapter HUD pill is separate and stays)
+    await page.addStyleTag({ content: '.js-notifications { display: none !important }' })
+    // Fresh progress (localStorage is per origin)
+    await page.evaluate(() => window.game.chapters.reset())
+    // reset() respawns the car behind the dither overlay, slow at 2 fps: wait until it is completely gone, else it also
+    // moves the car back to the start after a teleport
+    await page.waitForTimeout(3000)
+    await page.waitForFunction(() => window.game.overlay.progress.value < 0.01 && window.game.player.state === 1, null, { timeout: 120_000, polling: 1000 })
+    await page.waitForTimeout(4000)
+})
+
+test.afterAll(async() => { await page?.close() })
+
+test('chapter HUD, list and beacon', async() =>
+{
+    await expect(page.locator('.chapters .pill')).toBeVisible()
+    await snap('hud-pill')
+
+    await page.locator('.chapters .pill').click()
+    await expect(page.locator('.chapters .row')).toHaveCount(7)
+    await page.waitForTimeout(1500)
+    await snap('hud-chapter-list')
+    await page.locator('.chapters .pill').click()
+
+    const beacon = await page.evaluate(() => ({ visible: window.game.chapters.beacon.group.visible, target: window.game.chapters.beacon.targetId }))
+    expect(beacon.visible).toBe(true)
+    expect(beacon.target).toBe('journey')
+})
+
+test('about board (landing), all pages', async() =>
+{
+    await goToRespawn('board-about')
+    for(let i = 0; i < 3; i++)
+    {
+        await setPage('about', i)
+        await page.waitForTimeout(2500)
+        expect(await textRatio('about'), `about page ${i} has text`).toBeGreaterThan(0.004)
+        await snap(`about-page-${i + 1}`)
+    }
+})
+
+test('career job boards, all four jobs', async() =>
+{
+    const jobs = await page.evaluate(() => window.game.world.areas.career.boards.items.map((b) => ({ title: b.instance.content.title, z: b.centerZ, x: b.instance.mesh.position.x })))
+    expect(jobs.map((j) => j.title).sort()).toEqual([ 'Recruiterflow', 'Reveal HealthTech', 'Stackera', 'Zealit Solutions' ])
+
+    for(const job of jobs)
+    {
+        await goTo(27.06, job.z, 12_000, [ job.x + 1.6, job.z + 5.3 ])
+        const active = await page.evaluate(() => window.game.world.areas.career.boards.active?.instance.content.title)
+        expect(active, `board shown for ${job.title}`).toBe(job.title)
+        await page.waitForTimeout(1500)
+        await snap(`career-${job.title.toLowerCase().replace(/[^a-z]+/g, '-')}`)
+    }
+})
+
+test('more work board (projects), all pages', async() =>
+{
+    await goToRespawn('board-moreWork')
+    const count = await page.evaluate(() => window.game.world.signBoards.byId.get('moreWork').pages.length)
+    expect(count).toBe(6)
+    for(let i = 0; i < count; i++)
+    {
+        await setPage('moreWork', i)
+        await page.waitForTimeout(2500)
+        expect(await textRatio('moreWork'), `moreWork page ${i} has text`).toBeGreaterThan(0.004)
+        await snap(`more-work-page-${i + 1}`)
+    }
+})
+
+for(const [ id, label, expected ] of [ [ 'apps', 'apps board', 6 ], [ 'sideProjects', 'side projects board', 8 ] ])
+{
+    test(`${label}, every project page`, async() =>
+    {
+        await goToRespawn(`board-${id}`)
+        const count = await page.evaluate((id) => window.game.world.signBoards.byId.get(id).pages.length, id)
+        expect(count).toBe(expected)
+        for(let i = 0; i < count; i++)
+        {
+            await setPage(id, i)
+            await page.waitForTimeout(2500)
+            expect(await textRatio(id), `${id} page ${i} has text`).toBeGreaterThan(0.003)
+            await snap(`${id}-page-${i + 1}`)
+        }
+    })
+}
+
+test('skills board, all four categories', async() =>
+{
+    await goToRespawn('board-skills')
+    for(let i = 0; i < 4; i++)
+    {
+        await setPage('skills', i)
+        await page.waitForTimeout(2500)
+        expect(await textRatio('skills'), `skills page ${i} has text`).toBeGreaterThan(0.003)
+        await snap(`skills-page-${i + 1}`)
+    }
+})
+
+test('impact plaza: numerals, education and research', async() =>
+{
+    await goToRespawn('impactPlaza', 12_000, [ 65.5, 27.5 ])
+    const numerals = await page.evaluate(() => window.game.world.impactPlaza.monuments.map((m) => ({ value: m.stat.value })))
+    expect(numerals.map((n) => n.value)).toEqual([ '5.5', '1M+', '50+', '5', '19M' ])
+    // The pop animation runs on gsap time, which is slowed down at software-render fps: wait for it
+    await expect.poll(() => page.evaluate(() => window.game.world.impactPlaza.monuments.every((m) => m.number.scale.x > 0.5)), { timeout: 90_000, intervals: [ 2000 ] }).toBe(true)
+    await page.waitForTimeout(3000)
+    await snap('impact-numerals')
+
+    await goToRespawn('board-education')
+    for(let i = 0; i < 2; i++)
+    {
+        await setPage('education', i)
+        await page.waitForTimeout(2500)
+        expect(await textRatio('education'), `education page ${i} has text`).toBeGreaterThan(0.003)
+        await snap(`education-page-${i + 1}`)
+    }
+
+    await goToRespawn('board-research')
+    for(let i = 0; i < 3; i++)
+    {
+        await setPage('research', i)
+        await page.waitForTimeout(2500)
+        expect(await textRatio('research'), `research page ${i} has text`).toBeGreaterThan(0.004)
+        await snap(`research-page-${i + 1}`)
+    }
+})
+
+test('hire me board (social), all pages', async() =>
+{
+    await goToRespawn('board-hire')
+    for(let i = 0; i < 3; i++)
+    {
+        await setPage('hire', i)
+        await page.waitForTimeout(2500)
+        expect(await textRatio('hire'), `hire page ${i} has text`).toBeGreaterThan(0.002)
+        await snap(`hire-me-page-${i + 1}`)
+    }
+})
+
+test('bowling scoreboard slides, all slides and a sliding transition', async() =>
+{
+    await goTo(11.5, 65.2, 12_000)
+    // Look at the screen itself
+    await page.evaluate(() => { const p = window.game.world.areas.bowling.screen.group.position; window.game.view.focusPoint.isTracking = false; window.game.view.focusPoint.position.set(p.x - 1.9, 0, p.z + 2.2) })
+    await page.waitForTimeout(6000)
+    const count = await page.evaluate(() => window.game.world.areas.bowling.screen.slides.slides.length)
+    expect(count).toBe(7)
+    for(let i = 0; i < count; i++)
+    {
+        await page.evaluate((i) => window.game.world.areas.bowling.screen.slides.show(i), i)
+        await page.waitForTimeout(2500)
+        await snap(`scoreboard-slide-${i + 1}`)
+    }
+
+    // Idle lane: the resume slides are on, not the pin display
+    expect(await page.evaluate(() => window.game.world.areas.bowling.screen.slides.targetVisibility)).toBe(1)
+
+    // Frozen halfway through a slide transition
+    await page.evaluate(() => window.game.world.areas.bowling.screen.slides.show(2, 0.5))
+    await page.waitForTimeout(2500)
+    await snap('scoreboard-transition')
+})
+
+test('map has a pin for every resume element', async() =>
+{
+    await page.evaluate(() => window.game.modals.open('map'))
+    await page.waitForTimeout(4000)
+    const pins = await page.evaluate(() => [ ...document.querySelectorAll('.js-map-container .location .name') ].map(e => e.textContent.trim()))
+    for(const name of [ 'About', 'Education', 'Research', 'Skills', 'More work', 'Apps', 'Side projects', 'Hire me', 'Impact' ])
+        expect(pins, `map pin ${name}`).toContain(name)
+    expect(await page.locator('.js-map-container .location.is-resume').count()).toBe(9)
+    await snap('map')
+    await page.evaluate(() => window.game.modals.close())
+    await page.waitForTimeout(1500)
+})
+
+test('finale card and no page errors', async() =>
+{
+    await page.evaluate(() => window.game.chapters.showFinale())
+    await page.waitForTimeout(2000)
+    await expect(page.locator('.chapters-finale')).toContainText(/full resume/i)
+    await snap('finale-card')
+    await page.evaluate(() => window.game.chapters.hideFinale())
+
+    expect(errors, errors.join('\n')).toEqual([])
+})

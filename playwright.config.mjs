@@ -39,7 +39,7 @@ export default defineConfig({
         },
     },
     webServer: {
-        command: `npx vite --mode development --host 127.0.0.1 --port ${PORT} --strictPort`,
+        command: `npx vite --mode development --host 127.0.0.1 --port ${PORT} --strictPort --bypass-lock`,
         url: `http://127.0.0.1:${PORT}`,
         env: { VITE_GAME_PUBLIC: '1' }, // exposes window.game for the tests only
         reuseExistingServer: false, // always start our own, Playwright stops it afterwards

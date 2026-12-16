@@ -298,6 +298,19 @@
                 --size 12px
                 border-width 3px
 
+        // Resume boards (about, education, skills...): smaller purple round pins
+        &.is-resume
+            --size 28px
+
+            .pin
+                --size 13px
+                background #a257ff
+                border-radius 50%
+                transform none
+
+                @media only screen and (max-width 520px)
+                    --size 9px
+
         .name-container
             display flex
             justify-content center

@@ -52,6 +52,12 @@ export class Map
             { name: 'Social', respawnName: 'social', offset: { x: -0.01, y: -0.04 } },
         ]
 
+        // Resume boards and the impact plaza (added by this fork), smaller pins
+        for(const board of this.game.world.signBoards?.items ?? [])
+            this.locations.items.push({ name: board.title, respawnName: board.respawn.name, offset: { x: 0, y: 0 }, resume: true })
+        if(this.game.respawns.items.has('impactPlaza'))
+            this.locations.items.push({ name: 'Impact', respawnName: 'impactPlaza', offset: { x: 0, y: 0 }, resume: true })
+
         for(const item of this.locations.items)
         {
             const respawn = this.game.respawns.getByName(item.respawnName)
@@ -67,6 +73,8 @@ export class Map
 
             const element = document.createElement('div')
             element.classList.add('location')
+            if(item.resume)
+                element.classList.add('is-resume')
             element.innerHTML = html
             element.style.left = `${(mapPosition.x + item.offset.x)* 100}%`
             element.style.top = `${(mapPosition.y + item.offset.y)* 100}%`

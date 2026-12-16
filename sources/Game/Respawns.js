@@ -60,6 +60,10 @@ export class Respawns
 
         this.items.forEach((item) =>
         {
+            // Map pin points of the resume boards are not rescue points
+            if(item.pinOnly)
+                return
+
             const distance = Math.hypot(item.position.x - position.x, item.position.z - position.z)
 
             if(distance < closestDistance)

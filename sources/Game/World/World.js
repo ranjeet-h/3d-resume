@@ -29,6 +29,7 @@ import { Fences } from './Fences.js'
 import { Benches } from './Benches.js'
 import { Scenery } from './Scenery.js'
 import { ImpactPlaza } from './ImpactPlaza.js'
+import { SignBoards } from './SignBoards.js'
 
 export class World
 {
@@ -80,6 +81,7 @@ export class World
             this.scenery = new Scenery()
             this.areas = new Areas()
             this.impactPlaza = new ImpactPlaza()
+            this.signBoards = new SignBoards()
         }
         else if(step === 2)
         {
