@@ -4,7 +4,8 @@ Goal: keep Bruno Simon's engine (MIT, credited), but make the site look, feel an
 recruiters can use**, not a reskin of his portfolio.
 
 Status: **plan only, nothing here is built yet.** Tick the boxes as work lands.
-Decisions locked in: PDF keeps the phone number (PDF only), no domain yet, keep Kounine's music with credit, full tour, Skills in the cookie area.
+Decisions locked in: PDF keeps the phone number (PDF only), no domain yet, keep Kounine's music with credit, full tour, Skills in the cookie area,
+**light day theme only (done: the cycle is frozen at bright daytime)**, and **a systematic chapter-based game flow with many more 3D resume elements (Phase 3A below)**.
 
 ## Ground rules (apply to every phase)
 
@@ -22,8 +23,9 @@ Decisions locked in: PDF keeps the phone number (PDF only), no domain yet, keep 
 - [ ] **Own palette.** Shift the colour atlas (`static/palette.png`) toward the brand purple used in the favicon
       (`#2a1250` to `#7a2bd6`). Script it (`scripts/generate-palette.mjs`) so it is repeatable and reversible.
 - [ ] **Car livery.** New colour/decals for the car (vehicle textures in `static/vehicle`), optional "R" badge.
-- [ ] **Default atmosphere.** Pick the best time of day and weather for first load (`VITE_DAY_CYCLE_PROGRESS`,
-      weather defaults) instead of whatever the clock gives; keep the day/night cycle running afterwards.
+- [x] **Default atmosphere (done).** Light day theme only: `DayCycles.js` freezes the cycle at bright daytime
+      (`VITE_DAY_CYCLE_PROGRESS=cycle` brings the full cycle back). Still open: the intro "click to start" backdrop is dark purple;
+      lighten it so the first screen matches the day theme.
 - [ ] **Tone of voice.** Rewrite remaining signs, achievement texts and loading text in my voice
       (`sources/data/achievements.js`, intro text, controls tab).
 - [ ] **Own share image** (generate now, wire the OG tags later once a domain exists), 404 page. Theme colour already done.
@@ -59,6 +61,98 @@ The car drives itself through the resume while the visitor watches. Any key, cli
   it within one frame; no console errors; real-Chrome run to check it stays at 60 fps.
 
 Effort: 2 to 3 days. Risk: baked props blocking the path, so the route needs one manual pass and the teleport fallback.
+
+## Phase 3A: Resume content in the world + systematic game flow
+
+Problem: the world is mostly scenery, and only the career rails, project board and lab carry real resume content.
+Fix: turn the map into **7 chapters** a visitor moves through in order, and put the full resume into 3D objects the car can
+reach, bump or read. Everything is built at runtime (extruded text, simple shapes, canvas textures) from `sources/data/*.js`,
+so there is no `areas.glb` rewrite and no new model files.
+
+### Game flow (the "systematic" part)
+
+| # | Chapter | Place | What the visitor learns | Exit / next |
+|---|---------|-------|--------------------------|-------------|
+| 1 | **Hello** | Landing | Name, role, 3-line summary (5.5 yrs, Senior Full Stack Engineer), "Start here" sign | Arrow trail to chapter 2 |
+| 2 | **Journey** | Career road | 4 jobs, dates, what I did at each (bullet panels) | Gate arch to chapter 3 |
+| 3 | **Work** | Projects board | 5 featured projects now, all 13 later | Gate to chapter 4 |
+| 4 | **Lab** | Lab | Open-source tools (GID-128, rh-mi-icon-data, ...) | Gate to chapter 5 |
+| 5 | **Skills** | Skills Forge (cookie area) | Every skill as a physical token, by category | Gate to chapter 6 |
+| 6 | **Proof** | Impact Plaza (new, runtime) | Education, numbers, publication, hiring experience | Gate to chapter 7 |
+| 7 | **Hire me** | Social area | Email, LinkedIn, GitHub, resume PDF, portfolio | Finale card |
+
+- **Chapter HUD:** small pill at the top ("Chapter 2 of 7: Journey") plus 7 dots; dots fill as chapters are completed.
+- **Chapter gates:** a 3D arch at the end of each chapter with the next chapter's name. Driving through it plays a short
+  sound, shows a one-line toast and updates the HUD. Gates are **soft, not locks**: visitors can still go anywhere
+  (the map and teleport stay), but the guided order is the default.
+- **Guide trail:** glowing arrows on the ground lead from gate to gate (this is the Phase 5 "guided path", pulled forward).
+- **Resume passport:** every chapter has a stamp you earn on arrival. The menu gets a "Resume" tab showing the 7 stamps and a
+  text list of everything seen so far; this replaces most of the old achievements list.
+- **Finale:** after chapter 7 (or after the auto tour), a "That's the full resume" card with Download PDF, Email me, LinkedIn,
+  "Replay tour". Progress is stored in `localStorage`.
+- Flow, gates and stamps are data: `sources/data/chapters.js` (name, area, gate position, caption, stamp text).
+  The auto tour (Phase 2) simply follows the same chapter list.
+
+### New 3D elements and the resume details they show
+
+1. **Journey (Career)**
+   - **Job info boards** next to each stone, shown when the car is within about 8 m (fade in/out): role, company, city, dates and
+     2 to 3 short bullets from the resume.
+     - Zealit (Jan to Jun 2021): enterprise no-code web-app template platform; foundations in reusable UI and delivery.
+     - Stackera (Jun 2021 to Aug 2022): 5 DeFi/crypto products shipped end to end; solo-built crypto exchange (Next.js);
+       ported the SPSQ jQuery trading platform to an Electron + React desktop app (Windows/macOS/Linux).
+     - Recruiterflow (Aug 2022 to Jun 2025): redesigned the application form used by 1M+ users a week; "React islands"
+       approach to modernise a server-rendered Jinja app; AI writing assistant (OpenAI, Bard) and voice-driven navigation.
+     - Reveal HealthTech (Aug 2025 to now): leads frontend architecture for Ecares (HIPAA-compliant); ShadCN, Tailwind,
+       TanStack Query/Router, Zustand; WCAG; 50+ technical interviews.
+   - **Tech-stack chips:** small extruded badges (React, Next.js, TypeScript, Electron, ...) floating above each stone.
+   - **Year ticks** along the road (2021 to 2026) and a "you are here" marker that follows the car (the counter already exists).
+2. **Work (Projects)**
+   - A small **mascot object per project** on the plaza in front of the board (waveform for Narrator, ID tag for GID-128,
+     icon grid for rh-mi-icon-data, shopping crate for MUSUMA, ...). Driving up to one selects that card.
+   - Each card gets: one-line problem, stack, outcome/number, link (GitHub/Zenodo/live). Add the remaining resume projects
+     plus the newly public repos (credaryn, resume-grader, capital-first-trading) as a second page ("More work").
+3. **Lab:** keep the 8 tools, add one-line "why it exists" and a benchmark chip on GID-128 (about 19M ops/s on Node.js, 1.2M on Python).
+4. **Skills Forge:** as in Phase 3 (skill tokens, 4 categories, "skills discovered X / N", modal list). Add a **category rack**
+   behind the oven so each token's category is visible when it lands.
+5. **Impact Plaza (new, built at runtime near the end of the road)**
+   - **Giant numerals you can bump (physics bodies):** "1M+ users / week", "50+ interviews", "5 DeFi products", "5.5 years",
+     "~19M ops/s" (GID-128). Each shows a caption when touched.
+   - **Education arch:** a mortarboard-topped signpost with two scroll boards: M.Sc. Computer Science, P.V.P. College (2021, 8.2/10)
+     and B.Sc. Computer Science, Deolali College (Univ. of Pune).
+   - **Publication podium:** the Narrator paper on a pedestal with a "Read on Zenodo" action.
+   - **GitHub wall:** a 3D bar chart of recent contribution counts. Data is a snapshot generated by `npm run github-stats`
+     (uses `gh`, no tokens in the repo), so there is no runtime API call and no tracking.
+6. **Hire me (Social)**
+   - Use the 5 empty plinths: Resume PDF, Portfolio, Narrator paper, plus a **"Hire me" booth** (a small kiosk) opening the
+     contact modal. The PDF keeps the phone number; nothing else does.
+7. **Testimonials (optional, needs content from you):** a row of signposts along the road with short LinkedIn recommendations.
+   Skipped unless you provide real quotes with permission.
+
+### Achievements become resume milestones
+Replace generic game achievements with ones that reveal facts when unlocked, for example "Reached Recruiterflow" (shows the
+1M+ users line), "Bumped the 50+ interviews sign", "Forged 25 skills", "Visited all 7 chapters". Keep about 12 achievements.
+
+### Build order inside this phase
+1. `chapters.js` + HUD + gates + guide trail (the flow skeleton, testable on its own).
+2. Career info boards and tech chips (largest content gain per effort).
+3. Impact Plaza (numerals, education arch, publication, GitHub wall).
+4. Skills Forge spike, then full build.
+5. Project mascots and "More work" page, Hire-me booth.
+6. Resume tab (passport) and milestone achievements.
+
+### Acceptance and tests
+- A first-time visitor can follow the arrows from Hello to Hire me and see **every** section of the PDF resume in the world
+  (summary, experience, projects, skills, education, links) without any text-only menu.
+- Every resume fact in the world comes from `sources/data/*.js`; a Playwright test checks the data matches the checked-in facts
+  and that no phone number appears anywhere.
+- Each new element is checked in real Chrome (GPU) for readability at the default zoom and at 60 fps; text is large enough
+  on a phone screen; info boards never overlap the car's path.
+- Draw calls stay under about 400. Reuse materials and instancing, build text meshes once and cache them.
+
+Effort: about 5 to 7 days in total (flow skeleton 1, career boards 1, Impact Plaza 1.5, Skills Forge 1.5, projects and booth 1, resume tab and polish 1).
+Risks: text legibility in 3D (use big extruded text and canvas panels), info boards cluttering the road (proximity fade),
+and physics cost of many numeral bodies (cap at about 6, sleep them when far).
 
 ## Phase 3: Things a resume needs that his site lacks
 
@@ -119,9 +213,10 @@ Effort: 1 to 2 days. Highest practical value for hiring managers and automated s
 ## Suggested order
 
 1. Phase 4 (fallback page) and Phase 1 (look): fastest wins, least risk.
-2. Phase 3 contact/PDF/social icons.
-3. Phase 2 auto-play tour (needs Phase 3 contact point as its finale).
-4. Skills area spike, then Phase 5 polish, then Phase 6 ship.
+2. **Phase 3A** (chapter flow, career boards, Impact Plaza, Skills Forge, Hire-me booth). It is the biggest gain in resume content.
+3. Phase 3 contact/PDF/social icons (shares the Hire-me booth work with 3A).
+4. Phase 2 auto-play tour (follows the chapter list from 3A, finale is the Hire me chapter).
+5. Phase 5 polish, then Phase 6 ship.
 
 ## Open questions
 
@@ -131,10 +226,15 @@ Effort: 1 to 2 days. Highest practical value for hiring managers and automated s
 3. ~~Music~~ decided: keep Kounine's CC0 music, credited.
 4. ~~Tour length~~ decided: full tour (about 3 min) with skip-ahead.
 5. ~~Skills location~~ decided: cookie area becomes Skills Forge (spike first, fallback skills board).
+6. ~~Theme~~ decided: light day only.
+7. **Open, need your input (not blocking):** (a) do you have LinkedIn recommendations you are happy to show as testimonial signs?
+   (b) show all 13 resume projects in the world, or only the best 8 to 9? (c) include private projects (MUSUMA CSP Portal) with
+   names only, as the resume already does?
 
 ## Definition of done (whole plan)
 
 - Visually distinct from bruno-simon.com at first glance; credits still honest.
+- Every section of the PDF resume is visible somewhere in the 3D world, reached through the 7-chapter flow with gates, HUD and a finale card.
 - Auto tour completes on its own in about 3 minutes (full tour), can be skipped ahead and interrupted at any time.
 - `/resume` fallback works without WebGL and passes a basic accessibility check.
 - 60 fps at 2x on the dev machine, governor still steps down on slow machines.
