@@ -135,7 +135,7 @@ export class Chapters
         this.element = document.createElement('div')
         this.element.classList.add('chapters')
         this.element.innerHTML = /* html */`
-            <button class="pill" type="button" aria-expanded="false" aria-label="Open the chapter list">
+            <button class="pill" type="button" aria-expanded="false" title="Open the chapter list">
                 <span class="step"></span>
                 <span class="name"></span>
                 <span class="dots"></span>
