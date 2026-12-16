@@ -29,6 +29,7 @@ import { Fences } from './Fences.js'
 import { Benches } from './Benches.js'
 import { Scenery } from './Scenery.js'
 import { ImpactPlaza } from './ImpactPlaza.js'
+import { CircuitTimeline } from './CircuitTimeline.js'
 import { SignBoards } from './SignBoards.js'
 import { ChapterGuide } from './ChapterGuide.js'
 import { GithubWall } from './GithubWall.js'
@@ -86,6 +87,7 @@ export class World
             this.signBoards = new SignBoards()
             this.chapterGuide = new ChapterGuide()
             this.githubWall = new GithubWall()
+            this.circuitTimeline = new CircuitTimeline()
         }
         else if(step === 2)
         {

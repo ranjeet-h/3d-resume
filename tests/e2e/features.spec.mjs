@@ -167,6 +167,23 @@ test('GitHub contribution wall exists and uses the snapshot', async() =>
     await snap('github-wall')
 })
 
+test('career lap: five flat plates on the circuit top straight, clear of the cones and the barriers', async() =>
+{
+    const plates = await page.evaluate(() => window.game.world.circuitTimeline.group.children.map(m => ({ x: m.position.x, y: m.position.y, z: m.position.z })))
+    expect(plates).toHaveLength(5)
+    for(const plate of plates)
+    {
+        expect(plate.z).toBeGreaterThan(-79.2) // Above the cones (z -80.4, half size 0.8)
+        expect(plate.z).toBeLessThan(-76.2)    // Inside the road edge (z -75.4)
+        expect(plate.x).toBeGreaterThan(4)     // After the barriers at x 2.3
+        expect(plate.x).toBeLessThan(39)       // Before the corner kerb
+        expect(plate.y).toBeLessThan(0.1)      // Flat on the asphalt
+    }
+    expect(await page.evaluate(() => window.game.world.circuitTimeline.group.visible)).toBe(true)
+    await goTo(20, -80, 7000)
+    await snap('circuit-career-lap')
+})
+
 test('resume passport tab and milestone achievements', async() =>
 {
     await page.evaluate(() => window.game.menu.open('resume'))
