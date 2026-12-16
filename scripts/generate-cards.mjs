@@ -81,7 +81,7 @@ function cardSvg(title, card, accent)
     y += chipH + 56
 
     // Facts
-    for(const fact of card.facts)
+    for(const fact of (card.why ? [ `Why: ${card.why}`, ...card.facts ] : card.facts))
     {
         const factLines = wrap(fact, 58)
         out += `<circle cx="92" cy="${y - 11}" r="7" fill="${accent}"/>`

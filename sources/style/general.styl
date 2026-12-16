@@ -46,7 +46,7 @@ body
             cursor grabbing
 
 html
-    background radial-gradient(farthest-side at 0 0, #251f2b, #1d1721)
+    background radial-gradient(farthest-side at 0 0, #4a3b7a, #34285a) // Soft purple while loading, not near-black
     font-size 20px
     touch-action manipulation // Prevents double tap zoom
 
@@ -588,3 +588,23 @@ html:not(.is-server-online) .online-element
 
     .is-started &
         opacity 0
+
+// Visible keyboard focus everywhere in the menu and the HUD
+.menu button:focus-visible
+.chapters button:focus-visible
+.js-menu-trigger:focus-visible
+.js-map-trigger:focus-visible
+.tour button:focus-visible
+.tour-trigger:focus-visible
+    outline 3px solid #ff8039
+    outline-offset 2px
+
+// Respect the reduced-motion setting: no sliding or fading transitions in the HUD
+@media (prefers-reduced-motion: reduce)
+    .skip-game
+    .tour-intro
+    .intro-credit
+    .tour
+    .chapters *
+        transition none !important
+        animation none !important

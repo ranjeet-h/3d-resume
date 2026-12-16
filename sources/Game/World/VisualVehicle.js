@@ -26,6 +26,7 @@ export class VisualVehicle
         this.setBoostAnimation()
         this.setScreenPosition()
         this.setPaints()
+        this.setLivery()
 
         this.tickCallback = () =>
         {
@@ -244,6 +245,52 @@ export class VisualVehicle
         {
             this.paints.changeTo(reward.name)
         })
+    }
+
+    // Livery: a round "R" badge on the roof and a purple stripe on the hood, built at runtime (the car model is untouched)
+    setLivery()
+    {
+        const canvas = document.createElement('canvas')
+        canvas.width = 256
+        canvas.height = 256
+        const c = canvas.getContext('2d')
+        const texture = new THREE.CanvasTexture(canvas)
+        texture.colorSpace = THREE.SRGBColorSpace
+        texture.anisotropy = 4
+
+        const draw = () =>
+        {
+            c.clearRect(0, 0, 256, 256)
+            c.fillStyle = '#6a2fd0'
+            c.beginPath(); c.arc(128, 128, 122, 0, Math.PI * 2); c.fill()
+            c.strokeStyle = '#ffffff'
+            c.lineWidth = 12
+            c.beginPath(); c.arc(128, 128, 104, 0, Math.PI * 2); c.stroke()
+            c.fillStyle = '#ffffff'
+            c.font = '900 150px "Nunito", sans-serif'
+            c.textAlign = 'center'
+            c.textBaseline = 'middle'
+            c.fillText('R', 128, 138)
+            texture.needsUpdate = true
+        }
+        draw()
+        if(document.fonts && document.fonts.load)
+            document.fonts.load('900 40px Nunito').then(draw).catch(() => {})
+
+        const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+        const badge = new THREE.Mesh(new THREE.CircleGeometry(0.3, 32), material)
+        badge.rotation.x = - Math.PI * 0.5 // Lies flat on the roof
+        badge.rotation.z = - Math.PI * 0.5 // The R reads from the back to the front of the car
+        badge.position.set(0, 0.56, 0)
+        this.parts.chassis.add(badge)
+
+        const stripe = new THREE.Mesh(
+            new THREE.PlaneGeometry(0.9, 0.16),
+            new THREE.MeshBasicMaterial({ color: '#6a2fd0', polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+        )
+        stripe.rotation.x = - Math.PI * 0.5
+        stripe.position.set(0.85, 0.305, 0)
+        this.parts.chassis.add(stripe)
     }
 
     setMainGroundTrack()

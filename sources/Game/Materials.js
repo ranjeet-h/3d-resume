@@ -36,7 +36,9 @@ export class Materials
     createPalette()
     {
         const material = new MeshDefaultMaterial({
-            colorNode: texture(this.game.resources.paletteTexture).rgb
+            // Gentle shift toward the brand purple. It is done here because the palette is a compressed .ktx
+            // that needs an external encoder (toktx) to rebuild.
+            colorNode: texture(this.game.resources.paletteTexture).rgb.mul(vec3(1.02, 0.965, 1.07))
         })
         
         this.save('palette', material)

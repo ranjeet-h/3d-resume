@@ -26,6 +26,7 @@ export class CareerArea extends Area
         this.setLines()
         this.setYears()
         this.setBoards()
+        this.setExtras()
         this.setAchievement()
     }
 
@@ -344,6 +345,52 @@ export class CareerArea extends Area
         })
     }
 
+    /**
+     * Extra 3D layer on the career road, built at runtime from data/career.js:
+     * - a "you are here" pointer that follows the car along the road
+     * Plain materials, so they only show once the intro reveal is over and only while the car is in the area.
+     */
+    setExtras()
+    {
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        const accents = { blue: '#5390ff', orange: '#ff8039', purple: '#b65fff', green: '#7be38a' }
+
+        this.extras = { group: new THREE.Group(), chips: [], reduced }
+        this.extras.group.visible = false
+        this.game.scene.add(this.extras.group)
+        this.events.on('frustumOut', () => { this.extras.group.visible = false }) // The area stops updating out of view
+
+        // Year ticks and floating tech chips were tried here and removed: they overlapped the job boards and each other.
+        // The year counter and the stack listed on each board already carry that information.
+        this.extras.tickX = this.lines.items[0].origin.x + 3.4
+
+        // "You are here" pointer
+        const pointer = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.8, 4), new THREE.MeshLambertNodeMaterial({ color: '#ff4d8d' }))
+        pointer.rotation.z = Math.PI * 0.5 // Points toward the road
+        pointer.position.set(this.extras.tickX - 1.6, 0.6, 0)
+        this.extras.pointer = pointer
+        this.extras.group.add(pointer)
+    }
+
+    updateExtras()
+    {
+        const extras = this.extras
+        if(!extras)
+            return
+
+        const visible = this.game.reveal.step === 2 && this.isIn
+        extras.group.visible = visible
+        if(!visible)
+            return
+
+        const player = this.game.player.position
+        const time = this.game.ticker.elapsedScaled
+
+        extras.pointer.position.z = player.z
+        if(!extras.reduced)
+            extras.pointer.position.x = extras.tickX - 1.6 + Math.sin(time * 3) * 0.15
+    }
+
     updateBoards()
     {
         // Closest board in range, only while the car is in the area
@@ -387,6 +434,7 @@ export class CareerArea extends Area
     update()
     {
         this.updateBoards()
+        this.updateExtras()
 
         // Lines
         for(const line of this.lines.items)
