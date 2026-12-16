@@ -137,6 +137,25 @@ test('about board (landing), all pages', async() =>
     }
 })
 
+test('landing view: RANJEET letters are not covered by any board', async() =>
+{
+    // No board within 6 units of any letter (a board is ~5 wide), same view as the first screen after the intro
+    const closest = await page.evaluate(() =>
+    {
+        const game = window.game
+        const letters = [ ...game.world.areas.landing.references.items.get('letters') ].filter(l => l.visible)
+        let min = Infinity
+        for(const board of game.world.signBoards.items ?? game.world.signBoards.byId.values())
+            for(const letter of letters)
+                min = Math.min(min, Math.hypot(board.group.position.x - letter.position.x, board.group.position.z - letter.position.z))
+        return min
+    })
+    expect(closest, 'closest board to the name').toBeGreaterThan(6)
+
+    await goTo(39.6, 37.8, 9000)
+    await snap('landing-name-clear')
+})
+
 test('career job boards, all four jobs', async() =>
 {
     const jobs = await page.evaluate(() => window.game.world.areas.career.boards.items.map((b) => ({ title: b.instance.content.title, z: b.centerZ, x: b.instance.mesh.position.x })))
@@ -253,6 +272,12 @@ test('bowling scoreboard slides, all slides and a sliding transition', async() =
 
     // Idle lane: the resume slides are on, not the pin display
     expect(await page.evaluate(() => window.game.world.areas.bowling.screen.slides.targetVisibility)).toBe(1)
+
+    // Even after a strike the screen keeps the resume details: no X's, no discs, no STRIKE label
+    await page.evaluate(() => { const b = window.game.world.areas.bowling; b.won = true; b.wonTime = window.game.ticker.elapsedScaled; for(const pin of b.pins.items) pin.isDown = true })
+    await page.waitForTimeout(6000)
+    const display = await page.evaluate(() => { const s = window.game.world.areas.bowling.screen; return { slides: s.slides.targetVisibility, discs: s.discsMesh.visible, crosses: s.crossesMesh.visible, strike: s.labelStrike.visible } })
+    expect(display).toEqual({ slides: 1, discs: false, crosses: false, strike: false })
 
     // Frozen halfway through a slide transition
     await page.evaluate(() => window.game.world.areas.bowling.screen.slides.show(2, 0.5))

@@ -543,11 +543,8 @@ export class BowlingArea extends Area
         })
         this.screen.object.needsUpdate = true
 
-        // Screen strike label
-        if(this.won)
-            this.screen.labelStrike.visible = (this.game.ticker.elapsedScaled - this.wonTime) % 3 < 1.5
-        else
-            this.screen.labelStrike.visible = false
+        // Screen strike label: never shown, the screen carries the resume slides
+        this.screen.labelStrike.visible = false
 
         // Pins > Update
         this.pins.allSleeping = true
@@ -641,13 +638,10 @@ export class BowlingArea extends Area
             this.ball.speed = 0
         }
 
-        // Resume slides on the screen, the pin display only while the ball or the pins are moving (and a few seconds after).
-        // Knocked-down pins must not keep the strike/crosses display on: the screen is mainly for the resume details.
-        const moving = !ballIsSleeping || !this.pins.allSleeping
-        if(moving)
-            this.screen.lastPlayTime = this.game.ticker.elapsedScaled
-        const playing = this.screen.lastPlayTime !== undefined && this.game.ticker.elapsedScaled - this.screen.lastPlayTime < 5
-        this.screen.slides.setPlaying(playing)
+        // The screen always shows the resume slides (never the pin display or the strike label)
+        this.screen.discsMesh.visible = false
+        this.screen.crossesMesh.visible = false
+        this.screen.slides.setPlaying(false)
         this.screen.slides.update(this.game.ticker.delta)
 
         // Restart interactive point
