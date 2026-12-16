@@ -8,11 +8,16 @@ const presets = {
     dawn:  { revealColor: new THREE.Color('#ff9d9d'), revealIntensity: 4.85, electricField: 0.25, temperature: 0, lightColor: new THREE.Color('#ffa882'), lightIntensity: 1.2, shadowColor: new THREE.Color('#db004f'), fogColorA: new THREE.Color('#f885ff'), fogColorB: new THREE.Color('#ff7d24'), fogNearRatio: 0.3, fogFarRatio: 1.25 },
 }
 
+const DAY_ONLY_PROGRESS = 0.07
+
 export class DayCycles extends Cycles
 {
     constructor()
     {
-        const forcedProgress = import.meta.env.VITE_DAY_CYCLE_PROGRESS ? parseFloat(import.meta.env.VITE_DAY_CYCLE_PROGRESS) : null
+        // This fork is day-only: the cycle is frozen at a bright daytime moment (0 to 0.15 is "day").
+        // Set VITE_DAY_CYCLE_PROGRESS to try another moment, or 'cycle' to bring back the full day/night loop.
+        const envProgress = import.meta.env.VITE_DAY_CYCLE_PROGRESS
+        const forcedProgress = envProgress === 'cycle' ? null : (envProgress ? parseFloat(envProgress) : DAY_ONLY_PROGRESS)
         super('🕜 Day Cycles', 4 * 60, forcedProgress, false)
     }
 

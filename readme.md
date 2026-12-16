@@ -43,6 +43,8 @@ npm run favicons         # favicons + web manifest
 
 ## What changed from folio-2025
 
+- **Day-only theme:** the day/night cycle is frozen at bright daytime (`sources/Game/Cycles/DayCycles.js`).
+  Set `VITE_DAY_CYCLE_PROGRESS=cycle` in `.env` to bring the full cycle back.
 - Landing letters spell **RANJEET** (built at runtime from font outlines, so the `.glb` is untouched).
 - Career area, projects board and lab show my data. The year counter follows my real job dates.
 - Social area keeps Mail / GitHub / LinkedIn only.
