@@ -137,23 +137,67 @@ test('about board (landing), all pages', async() =>
     }
 })
 
-test('landing view: RANJEET letters are not covered by any board', async() =>
+test('first frame: every board that is on screen is fully visible and none covers the RANJEET letters', async() =>
 {
-    // No board within 6 units of any letter (a board is ~5 wide), same view as the first screen after the intro
-    const closest = await page.evaluate(() =>
+    // The view the player gets right after the intro: car at the spawn point, camera on it
+    await goTo(39.6, 37.8, 9000)
+
+    const result = await page.evaluate(() =>
     {
         const game = window.game
-        const letters = [ ...game.world.areas.landing.references.items.get('letters') ].filter(l => l.visible)
-        let min = Infinity
-        for(const board of game.world.signBoards.items ?? game.world.signBoards.byId.values())
-            for(const letter of letters)
-                min = Math.min(min, Math.hypot(board.group.position.x - letter.position.x, board.group.position.z - letter.position.z))
-        return min
-    })
-    expect(closest, 'closest board to the name').toBeGreaterThan(6)
+        const THREE = game.player.position.constructor
+        const camera = game.view.camera
+        camera.updateMatrixWorld(true)
 
-    await goTo(39.6, 37.8, 9000)
-    await snap('landing-name-clear')
+        // Screen rectangle (0..1) of a set of world points
+        const project = (points) =>
+        {
+            const r = { minX: Infinity, minY: Infinity, maxX: -Infinity, maxY: -Infinity }
+            for(const p of points)
+            {
+                const v = new THREE(p[0], p[1], p[2]).project(camera)
+                r.minX = Math.min(r.minX, v.x * 0.5 + 0.5)
+                r.maxX = Math.max(r.maxX, v.x * 0.5 + 0.5)
+                r.minY = Math.min(r.minY, 0.5 - v.y * 0.5)
+                r.maxY = Math.max(r.maxY, 0.5 - v.y * 0.5)
+            }
+            return r
+        }
+
+        // Board: ~5.2 wide along (1,0,-1)/sqrt2, 3.4 tall including the title plank
+        const corners = (cx, cz, halfWidth, height) =>
+        {
+            const dx = Math.SQRT1_2 * halfWidth
+            const points = []
+            for(const side of [ -1, 1 ])
+                for(const y of [ 0, height ])
+                    points.push([ cx + side * dx, y, cz - side * dx ])
+            return points
+        }
+
+        const letters = [ ...game.world.areas.landing.references.items.get('letters') ].filter(l => l.visible)
+        const lettersRect = project(letters.flatMap(l => corners(l.position.x, l.position.z, 0.7, 1.5)))
+
+        const boards = game.world.signBoards.items.map(board =>
+        {
+            const r = project(corners(board.group.position.x, board.group.position.z, 2.7, 3.4))
+            const onScreen = r.maxX > 0 && r.minX < 1 && r.maxY > 0 && r.minY < 1
+            const fullyInside = r.minX >= 0.01 && r.maxX <= 0.99 && r.minY >= 0.01 && r.maxY <= 0.99
+            const overlapsLetters = r.minX < lettersRect.maxX && r.maxX > lettersRect.minX && r.minY < lettersRect.maxY && r.maxY > lettersRect.minY
+            return { id: board.id, onScreen, fullyInside, overlapsLetters, rect: r }
+        })
+        return { boards, lettersRect }
+    })
+
+    // About must be in the first frame, whole, and off the name
+    const about = result.boards.find(b => b.id === 'about')
+    expect(about.fullyInside, `about board is fully inside the first frame ${JSON.stringify(about.rect)}`).toBe(true)
+    expect(about.overlapsLetters, 'about board does not cover the name').toBe(false)
+    for(const board of result.boards.filter(b => b.onScreen))
+    {
+        expect(board.overlapsLetters, `${board.id} does not cover the name`).toBe(false)
+    }
+    await snap('first-frame')
 })
 
 test('career job boards, all four jobs', async() =>

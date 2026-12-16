@@ -8,7 +8,7 @@ export default [
         id: 'about',
         title: 'About',
         theme: 'orange',
-        x: 34, z: 48,
+        x: 36.3, z: 43.4,
         pages: [
             {
                 title: 'Ranjeet Harishchandre',
