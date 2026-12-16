@@ -56,8 +56,8 @@ fs.writeFileSync(path.join(out, 'site.webmanifest'), JSON.stringify({
     name: 'Ranjeet Harishchandre',
     short_name: 'Ranjeet',
     icons: [
-        { src: '/favicons/web-app-manifest-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-        { src: '/favicons/web-app-manifest-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        { src: 'web-app-manifest-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+        { src: 'web-app-manifest-512x512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
     ],
     theme_color: '#1b1228',
     background_color: '#1b1228',
