@@ -10,7 +10,12 @@ export class Quality
         this.events = new Events()
 
         const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent)
-        this.level = isMobile ? 1 : 0 // 0 = highest quality
+        // Lite mode (the low preset): phones, weak devices (4 GB of memory or less, 2 cores or less) and ?lite in the address
+        const isWeak = (navigator.deviceMemory && navigator.deviceMemory <= 4) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2)
+        const asksLite = /[?&]lite\b/.test(location.search) || localStorage.getItem('liteMode') === '1'
+        const saved = localStorage.getItem('liteMode') // the visitor's own choice wins over detection
+        this.isLite = saved === '0' ? false : (isMobile || !!isWeak || asksLite)
+        this.level = this.isLite ? 1 : 0 // 0 = highest quality
 
         // Debug
         if(this.game.debug.active)

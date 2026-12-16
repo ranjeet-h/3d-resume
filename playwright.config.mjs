@@ -1,6 +1,8 @@
 import { defineConfig } from '@playwright/test'
 
 const PORT = 5199 // not 5173, other local projects often use it
+// BASE_URL=https://... runs the (read-only) specs against an already deployed build, with no local server
+const REMOTE = process.env.BASE_URL
 
 export default defineConfig({
     testDir: './tests/e2e',
@@ -12,7 +14,7 @@ export default defineConfig({
     retries: 0,
     reporter: [ [ 'list' ] ],
     use: {
-        baseURL: `http://127.0.0.1:${PORT}`,
+        baseURL: REMOTE ?? `http://127.0.0.1:${PORT}`,
         // Use the Chrome already installed on this machine, no browser download
         channel: 'chrome',
         headless: true,
@@ -38,7 +40,7 @@ export default defineConfig({
             ],
         },
     },
-    webServer: {
+    webServer: REMOTE ? undefined : {
         command: `npx vite --mode development --host 127.0.0.1 --port ${PORT} --strictPort --bypass-lock`,
         url: `http://127.0.0.1:${PORT}`,
         env: { VITE_GAME_PUBLIC: '1' }, // exposes window.game for the tests only

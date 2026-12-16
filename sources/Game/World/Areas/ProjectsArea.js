@@ -1,4 +1,5 @@
 import * as THREE from 'three/webgpu'
+import { ProjectDecals } from '../ProjectDecals.js'
 import { Game } from '../../Game.js'
 import { InteractivePoints } from '../../InteractivePoints.js'
 import gsap from 'gsap'
@@ -55,6 +56,9 @@ export class ProjectsArea extends Area
         this.setAchievement()
 
         this.changeProject(0, ProjectsArea.DIRECTION_NEXT, false, true)
+
+        // One painted disc per project on the pavement, driving over one shows it on the board
+        this.decals = new ProjectDecals(this)
 
         // Debug
         if(this.game.debug.active)
@@ -1530,8 +1534,36 @@ export class ProjectsArea extends Area
         }
     }
 
+    // The resume has no awards: hide the empty "Distinctions" table, its sign and the medal (baked in the model)
+    hideEmptyDistinctions()
+    {
+        this.distinctionsHidden = true
+
+        const center = this.distinctions.group.position
+        const names = [ 'cube024', 'medal', 'refel003', 'table002' ]
+        this.game.scene.traverse(object =>
+        {
+            if(!object.isMesh || !names.includes(object.name))
+                return
+
+            const position = object.getWorldPosition(new THREE.Vector3())
+            if(Math.hypot(position.x - center.x, position.z - center.z) < 3)
+            {
+                object.visible = false
+
+                // The area shows its hideable objects again each time it comes into view: take them off that list
+                const index = this.objects.hideable.indexOf(object)
+                if(index !== -1)
+                    this.objects.hideable.splice(index, 1)
+            }
+        })
+    }
+
     update()
     {
+        if(!this.distinctionsHidden && this.game.reveal.step === 2)
+            this.hideEmptyDistinctions()
+
         // Oven
         this.oven.blower.scale.y = (Math.sin(this.game.ticker.elapsedScaled) * 0.2 + 0.8)
         this.oven.thresholdBinding.update()

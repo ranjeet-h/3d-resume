@@ -111,8 +111,8 @@ export default [
         id: 'skills',
         title: 'Skills',
         theme: 'green',
-        x: 11.2, z: 37.6,
-        respawn: { x: 15.2, z: 36.2 }, // parking spot used by the map pin (open pavement by the cookie oven)
+        x: 9, z: 27.2, // On the grass behind the oven: clear of the stone road, the trees, the route and the token landing zone
+        respawn: { x: 11.5, z: 35 }, // parking spot used by the map pin (open pavement by the cookie oven)
         pages: [
             {
                 title: 'Frontend',
@@ -162,7 +162,7 @@ export default [
         id: 'moreWork',
         title: 'More work',
         theme: 'gold',
-        x: 5, z: 24,
+        x: -1.5, z: 16, // Open pavement north of the stone road (it used to stand on the road)
         pages: [
             {
                 title: 'Excalidraw Local',

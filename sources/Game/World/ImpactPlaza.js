@@ -227,6 +227,14 @@ export class ImpactPlaza
         if(!revealed)
             return
 
+        // Standing near a numeral counts as having read it
+        const reader = this.game.player.position
+        this.monuments.forEach((monument, index) =>
+        {
+            if(Math.hypot(reader.x - monument.group.position.x, reader.z - monument.group.position.z) < 4)
+                this.game.achievements.setProgress('numbers', index)
+        })
+
         // Numbers pop up once, when the plaza gets close
         if(this.popped)
             return

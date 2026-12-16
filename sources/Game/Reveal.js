@@ -148,6 +148,9 @@ export class Reveal
         }
         else if(step === 1)
         {
+            // Hide the "Skip the game" link
+            document.documentElement.classList.add('is-started')
+
             // Audio
             this.game.audio.init()
             this.sound.play()

@@ -1,208 +1,107 @@
 import labData from './lab.js'
 import projectsData from './projects.js'
+import { allSkills } from './skills.js'
+import boardsData from './boards.js'
+import chaptersData from './chapters.js'
+
+// Resume milestones: each one is tied to something in the world and tells you a fact once you earn it.
+// [ name, title, description, total, unique ]. `name` is the progress group (several items with the same name are tiers).
+// `unique` makes the progress a Set of ids, so repeating the same thing does not count twice.
+// Progress comes from: Chapters.js (chapters), ChapterGuide.js (arrows), CareerArea.js (jobs), SignBoards.js (boards),
+// SkillForge.js (skills), ImpactPlaza.js (numbers), SocialArea.js (contact), Autopilot.js (tour).
 
 export default
 [
     [
         'landingLeave',
-        'I’m going on an adventure!',
-        'Get out of the landing area.',
+        'Off we go',
+        'Leave the landing area. Every resume starts with a first step.',
         1
     ],
     [
         'areas',
-        'Traveler',
-        'Visit every area.',
+        'Cartographer',
+        'Visit every area of the map.',
         9,
-        true // Unique
+        true
+    ],
+    [
+        'chapters',
+        'The full resume',
+        'Finish all <strong>' + chaptersData.length + '</strong> chapters.',
+        chaptersData.length
+    ],
+    [
+        'jobs',
+        'Four jobs, one road',
+        'Read all four job boards on the career road. Fact: <strong>2021 to today</strong>, from React intern to Frontend Engineer.',
+        4,
+        true
     ],
     [
         'projects',
-        'But can you fix the wifi?',
+        'Show, don\'t tell',
         'Check every project in the <strong>projects</strong> area.',
         projectsData.length,
-        true // Unique
+        true
     ],
     [
         'lab',
-        'I\'m a bit of a scientist myself',
-        'Check every project in the <strong>lab</strong> area.',
+        'Open source tinkerer',
+        'Check every tool in the <strong>lab</strong> area.',
         labData.length,
-        true // Unique
+        true
     ],
     [
-        'cookie',
-        'Wake & bake',
-        'Accept <strong>1</strong> cookies.',
-        1
+        'boards',
+        'Read the fine print',
+        'Visit all <strong>' + boardsData.length + '</strong> sign boards.',
+        boardsData.length,
+        true
     ],
     [
-        'cookie',
-        'Making some dough',
-        'Accept <strong>10</strong> cookies.',
-        10
+        'numbers',
+        'By the numbers',
+        'Read all 5 big numbers on the plaza. Fact: <strong>1M+</strong> users a week used the form I redesigned at Recruiterflow.',
+        5,
+        true
     ],
     [
-        'cookie',
-        'So baked right now',
-        'Accept <strong>100</strong> cookies.',
-        100
+        'skills',
+        'Warming up the forge',
+        'Forge <strong>10</strong> skills at the oven.',
+        10,
+        true
     ],
     [
-        'cookie',
-        'Cookie Clicker',
-        'Accept <strong>1000</strong> cookies.',
-        1000
-    ],
-    [
-        'sea',
-        'Under the sea',
-        'Go make friend with the fishes.',
-        1
-    ],
-    [
-        'upsideDown',
-        'Turtle',
-        'Get upside down.',
-        1
-    ],
-    [
-        'frontFlip',
-        'Teeth first',
-        'Do a front flip and land on your 4 wheels.',
-        1
-    ],
-    [
-        'backFlip',
-        'Flip of faith',
-        'Do a back flip and land on your 4 wheels.',
-        1
-    ],
-    [
-        'suspensions',
-        'Lowrider',
-        'Use the vehicle suspensions.',
-        4
-    ],
-    [
-        'honk',
-        'Honk',
-        'Honk me like one of your french driver.',
-        10
-    ],
-    [
-        'explosiveCrates',
-        'Great Explosion Murder God Dynamight',
-        'Blow up every explosive crate.',
-        20,
-        true // Unique
-    ],
-    [
-        'goHigh',
-        'Limit the sky',
-        'Reach <strong>15 meters</strong> high.',
-        15
+        'skills',
+        'Master of the forge',
+        'Forge <strong>' + allSkills.length + '</strong> skills, every one on the resume.',
+        allSkills.length,
+        true
     ],
     [
         'strike',
-        'F*** it, dude. Let\'s go bowling',
-        'Accomplished a strike.',
+        'Strike!',
+        'Knock down every pin in one throw.',
         1
     ],
     [
         'circuitFinish',
-        'Participation medal',
-        'Finish a race.',
+        'Time trial',
+        'Finish a lap of the circuit.',
         1
     ],
     [
-        'circuitFinishFast',
-        'KA-CHOW!',
-        'Finish a race in less than <strong>30s</strong>.',
+        'contact',
+        'Let\'s talk',
+        'Open a contact link at the Hire me area.',
         1
     ],
     [
-        'circuitLeaderboard',
-        'Early Bird gets the Worm',
-        'Make it to the leaderboard.',
-        1
-    ],
-    [
-        'fullDay',
-        'Don’t you have work to do?',
-        'Spend a full day cycle here in one go.',
-        1
-    ],
-    [
-        'distanceDriven',
-        'Baby step',
-        'Drive 1km.',
-        1
-    ],
-    [
-        'distanceDriven',
-        'Are we there yet?',
-        'Drive 10km.',
-        10
-    ],
-    [
-        'distanceDriven',
-        'Honey, I’m home!',
-        'Drive 100km.',
-        100
-    ],
-    [
-        'weatherSnow',
-        'Do you want to build a snowman?',
-        'Witness snowy weather.',
-        1
-    ],
-    [
-        'weatherRain',
-        'I’m singing in the rain',
-        'Witness a rainy weather.',
-        1
-    ],
-    [
-        'lightning',
-        '1.21 Gigawatts!',
-        'Get hit by a lightning.',
-        1
-    ],
-    [
-        'waterfall',
-        'Gamer instinct',
-        'What did you expect? A treasure?',
-        1
-    ],
-    [
-        'reset',
-        'Clean your room',
-        'Put back everything as it was.',
-        1
-    ],
-    [
-        'statueDown',
-        'Revolution!',
-        'Tear that statue down.',
-        1
-    ],
-    [
-        'konami',
-        'Up up down down…',
-        'You know the rest.',
-        1
-    ],
-    [
-        'debug',
-        'It\'s not a bug, it\'s a feature',
-        'Access the debug UI.',
-        1
-    ],
-    [
-        'hacker',
-        'Hacker',
-        'This one can’t be achieved.',
+        'tour',
+        'Along for the ride',
+        'Watch the whole auto tour.',
         1
     ],
 ]

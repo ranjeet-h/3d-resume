@@ -596,6 +596,20 @@ export class Player
                 this.steering *= -1
             }
         }
+
+        /**
+         * Auto tour
+         */
+        const autopilot = this.game.autopilot
+        if(autopilot && autopilot.active)
+        {
+            this.accelerating = autopilot.controls.accelerating
+            this.steering = autopilot.controls.steering
+            this.braking = autopilot.controls.braking
+            this.boosting = 0
+            if(this.braking)
+                this.accelerating = 0
+        }
     }
 
     updatePostPhysics()
@@ -656,7 +670,8 @@ export class Player
         //     this.game.achievements.setProgress('speed', speedKmPerHour)
 
         // Distance driven
-        this.distanceDriven.value += this.game.physicalVehicle.xzSpeed * this.game.ticker.deltaScaled
+        if(!(this.game.autopilot && this.game.autopilot.active))
+            this.distanceDriven.value += this.game.physicalVehicle.xzSpeed * this.game.ticker.deltaScaled
         const flooredDistanceDriven = Math.floor(this.distanceDriven.value)
 
         if(flooredDistanceDriven !== this.distanceDriven.floored)

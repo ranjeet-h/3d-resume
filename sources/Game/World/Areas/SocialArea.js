@@ -5,6 +5,10 @@ import socialData from '../../../data/social.js'
 import { InstancedGroup } from '../../InstancedGroup.js'
 import { Area } from './Area.js'
 import { View } from '../../View.js'
+import { buildSocialIcon } from '../SocialProps.js'
+
+// Height of the plinths that carry the icons (the baked statues stand on the same slabs)
+const PROP_BASE_Y = 0.9
 
 export class SocialArea extends Area
 {
@@ -44,6 +48,7 @@ export class SocialArea extends Area
         const radius = 6
         const slots = 8 // Number of icon statues on the semicircle
         let i = 0
+        this.props = []
 
         for(const link of socialData)
         {
@@ -53,6 +58,20 @@ export class SocialArea extends Area
             position.y = 1
             position.z -= Math.sin(angle) * radius
 
+            // Icons that are not baked in the model are built at runtime and stand on the empty plinths
+            if(link.icon)
+            {
+                const prop = buildSocialIcon(link.icon)
+                if(prop)
+                {
+                    prop.position.set(position.x, PROP_BASE_Y, position.z)
+                    prop.rotation.y = Math.PI * 0.25 // Faces the default camera
+                    prop.visible = false
+                    this.game.scene.add(prop)
+                    this.props.push(prop)
+                }
+            }
+
             this.interactivePoint = this.game.interactivePoints.create(
                 position,
                 link.name,
@@ -60,9 +79,13 @@ export class SocialArea extends Area
                 InteractivePoints.STATE_CONCEALED,
                 () =>
                 {
-                    if(link.url)
+                    this.game.achievements.setProgress('contact', 1)
+
+                    if(link.action === 'hire')
+                        this.game.chapters.showFinale('hire')
+                    else if(link.url)
                         window.open(link.url, '_blank')
-                    else(link.modal)
+                    else if(link.modal)
                         this.game.modals.open(link.modal)
                 },
                 () =>
@@ -297,6 +320,15 @@ export class SocialArea extends Area
 
     update()
     {
+        // Runtime icons use plain materials, so they wait for the end of the intro reveal
+        const revealed = this.game.reveal.step === 2
+        for(const prop of this.props ?? [])
+        {
+            prop.visible = revealed
+            if(prop.userData.spin)
+                prop.userData.spin.rotation.y = this.game.ticker.elapsedScaled * 0.8
+        }
+
         if(this.fans.visibleCount)
         {
             let allFansSleeping = true

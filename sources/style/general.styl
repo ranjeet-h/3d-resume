@@ -389,3 +389,202 @@ html:not(.is-server-offline) .offline-element
 html:not(.is-server-online) .online-element
     display none !important
 
+
+// "Skip the game" link on the intro, for recruiters and screen readers
+.skip-game
+    position fixed
+    left 50%
+    bottom 1.1rem
+    transform translateX(-50%)
+    z-index 20
+    padding 0.5rem 1.1rem
+    border-radius 999px
+    background rgba(29, 23, 33, 0.82)
+    color #fff
+    font-family "Nunito", sans-serif
+    font-weight 700
+    font-size 0.8rem
+    text-decoration none
+    backdrop-filter blur(6px)
+    transition opacity 0.4s, transform 0.4s
+
+    &:hover
+    &:focus-visible
+        background #6a2fd0
+
+    &:focus-visible
+        outline 3px solid #ff8039
+        outline-offset 2px
+
+    .is-started &
+        opacity 0
+        pointer-events none
+        transform translateX(-50%) translateY(10px)
+
+.noscript-resume
+    position fixed
+    inset 0
+    padding 2rem
+    background #fff
+    color #1d1721
+    font-family system-ui, sans-serif
+    z-index 30
+    a
+        color #6a2fd0
+
+/**
+ * Auto tour
+ */
+.tour-trigger
+    display none
+    position absolute
+    right 0
+    top 120px
+    z-index 9
+    height 34px
+    padding 0 12px 0 10px
+    border 0
+    border-radius 17px 0 0 17px
+    background radial-gradient(ellipse at top left, #251f2b, #1d1721)
+    color #fff
+    font-family "Nunito", sans-serif
+    font-weight 800
+    font-size 0.8rem
+    cursor pointer
+    align-items center
+    gap 6px
+
+    html.is-started &
+        display flex
+
+    .icon
+        font-size 0.7rem
+
+    html.is-touring & .icon
+        color #ffd35a
+
+    &:hover
+    &:focus-visible
+        background #6a2fd0
+
+.tour-intro
+    position fixed
+    left 50%
+    bottom 3.6rem
+    transform translateX(-50%)
+    z-index 20
+    padding 0.55rem 1.2rem
+    border 0
+    border-radius 999px
+    background #8a3ff0
+    color #fff
+    font-family "Nunito", sans-serif
+    font-weight 800
+    font-size 0.85rem
+    cursor pointer
+    transition opacity 0.4s, transform 0.4s
+
+    &:hover
+    &:focus-visible
+        background #a35cff
+
+    &:focus-visible
+        outline 3px solid #ff8039
+        outline-offset 2px
+
+    .is-started &
+    .is-touring &
+        opacity 0
+        pointer-events none
+        transform translateX(-50%) translateY(10px)
+
+.tour
+    display none
+    position absolute
+    left 50%
+    bottom 18px
+    transform translateX(-50%)
+    z-index 9
+    width @css{ min(720px, calc(100% - 24px)) }
+    padding 10px 16px 12px
+    border-radius 18px
+    background radial-gradient(ellipse at top left, #251f2b, #1d1721)
+    box-shadow 0 4px 18px rgba(0, 0, 0, 0.35)
+    color #fff
+    font-family "Nunito", sans-serif
+
+    html.is-touring &
+        display block
+
+    .tour-top
+        display flex
+        align-items center
+        gap 12px
+        flex-wrap wrap
+        margin-bottom 6px
+
+    .tour-label
+        font-weight 900
+        font-size 0.7rem
+        letter-spacing 0.1em
+        text-transform uppercase
+        color #ffd35a
+
+    .tour-dots
+        display flex
+        gap 5px
+
+        i
+            width 9px
+            height 9px
+            border-radius 50%
+            background rgba(255, 255, 255, 0.25)
+
+            &.is-done
+                background #8a3ff0
+
+            &.is-current
+                background #ffd35a
+
+    .tour-buttons
+        display flex
+        gap 6px
+        margin-left auto
+
+        button
+            padding 3px 12px
+            border 2px solid rgba(255, 255, 255, 0.35)
+            border-radius 999px
+            background transparent
+            color #fff
+            font inherit
+            font-weight 800
+            font-size 0.72rem
+            cursor pointer
+
+            &:hover
+            &:focus-visible
+                background #8a3ff0
+                border-color #8a3ff0
+
+    .tour-caption
+        font-size 0.95rem
+        line-height 1.35
+        font-weight 700
+
+.intro-credit
+    position fixed
+    left 50%
+    bottom 0.25rem
+    transform translateX(-50%)
+    z-index 19
+    margin 0
+    font-family "Nunito", sans-serif
+    font-size 0.65rem
+    color rgba(255, 255, 255, 0.6)
+    white-space nowrap
+    pointer-events none
+    transition opacity 0.4s
+
+    .is-started &
+        opacity 0

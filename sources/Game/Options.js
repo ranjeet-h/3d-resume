@@ -31,6 +31,7 @@ export class Options
         element.addEventListener('click', () =>
         {
             this.game.quality.changeLevel(this.game.quality.level === 0 ? 1 : 0)
+            try { localStorage.setItem('liteMode', this.game.quality.level === 1 ? '1' : '0') } catch(error) {}
         })
 
         this.game.quality.events.on('change', () =>

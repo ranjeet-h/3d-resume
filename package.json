@@ -12,7 +12,11 @@
     "career-labels": "node scripts/generate-career-labels.mjs",
     "glyphs": "node scripts/generate-letter-glyphs.mjs",
     "e2e": "playwright test",
-    "favicons": "node scripts/generate-favicons.mjs"
+    "favicons": "node scripts/generate-favicons.mjs",
+    "resume-page": "node scripts/generate-resume-page.mjs",
+    "resume-pdf": "node scripts/copy-resume-pdf.mjs",
+    "route": "node scripts/generate-route.mjs",
+    "github-stats": "node scripts/generate-github-stats.mjs"
   },
   "author": "",
   "license": "MIT",

@@ -86,6 +86,7 @@ export class Chapters
         item.done = true
         this.save()
         this.refresh()
+        this.game.achievements.setProgress('chapters', this.doneCount)
 
         const number = this.items.indexOf(item) + 1
         const html = /* html */`
@@ -98,7 +99,11 @@ export class Chapters
         {
             this.finaleShown = true
             this.save()
-            gsap.delayedCall(2.5, () => this.showFinale())
+            // During the auto tour the summary waits for the end of the tour (see Autopilot.stop)
+            if(this.game.autopilot && this.game.autopilot.active)
+                this.finalePending = true
+            else
+                gsap.delayedCall(2.5, () => this.showFinale())
         }
     }
 
@@ -325,10 +330,11 @@ export class Chapters
 
     setFinale()
     {
-        const links = socialData.map(link =>
+        const links = socialData.filter(link => link.url).map(link =>
         {
             const external = link.url.startsWith('http') ? ' target="_blank" rel="noopener noreferrer"' : ''
-            return `<a class="finale-link" href="${link.url}"${external}>${link.name}</a>`
+            const download = link.icon === 'pdf' ? ' download' : ''
+            return `<a class="finale-link" href="${link.url}"${external}${download}>${link.name}</a>`
         }).join('')
 
         this.finale = document.createElement('div')
@@ -337,8 +343,8 @@ export class Chapters
         this.finale.setAttribute('aria-label', 'Resume complete')
         this.finale.innerHTML = /* html */`
             <div class="finale-card">
-                <div class="finale-kicker">All ${this.items.length} chapters done</div>
-                <div class="finale-title">That's the full resume.</div>
+                <div class="finale-kicker js-finale-kicker">All ${this.items.length} chapters done</div>
+                <div class="finale-title js-finale-title">That's the full resume.</div>
                 <p class="finale-text">Ranjeet Harishchandre, Senior Full Stack Engineer. 5.5 years building React, Next.js and TypeScript products, building healthcare-grade frontends, and open-sourcing the rest.</p>
                 <div class="finale-links">${links}</div>
                 <button type="button" class="finale-close">Keep exploring</button>
@@ -353,8 +359,12 @@ export class Chapters
         })
     }
 
-    showFinale()
+    // mode 'hire' is the contact card of the Hire-me booth, anything else the "full resume" card
+    showFinale(mode = 'finale')
     {
+        const hire = mode === 'hire'
+        this.finale.querySelector('.js-finale-kicker').textContent = hire ? 'Let\'s talk' : `All ${this.items.length} chapters done`
+        this.finale.querySelector('.js-finale-title').textContent = hire ? 'Hire me.' : 'That\'s the full resume.'
         this.finale.classList.add('is-visible')
     }
 

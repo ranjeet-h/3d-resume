@@ -22,6 +22,8 @@ export class CircuitArea extends Area
     {
         super(model)
 
+        this.updateBestLapElement()
+
         // Debug
         if(this.game.debug.active)
         {
@@ -1588,6 +1590,7 @@ export class CircuitArea extends Area
                 if(!forced)
                 {
                     this.game.achievements.setProgress('circuitFinish', 1)
+                    this.saveBestLap(this.timer.elapsedTime)
 
                     if(this.timer.elapsedTime < 30)
                         this.game.achievements.setProgress('circuitFinishFast', 1)
@@ -1687,5 +1690,32 @@ export class CircuitArea extends Area
 
         // Timer
         this.timer.update()
+    }
+
+    // Personal best, kept in localStorage (no server needed)
+    getBestLap()
+    {
+        const value = parseFloat(localStorage.getItem('circuitBestLap'))
+        return isNaN(value) ? null : value
+    }
+
+    saveBestLap(time)
+    {
+        const best = this.getBestLap()
+        const isBest = best === null || time < best
+        if(isBest)
+            localStorage.setItem('circuitBestLap', String(time))
+        this.updateBestLapElement()
+
+        const previous = best === null ? '' : ` Previous best: ${best.toFixed(2)} s.`
+        this.game.notifications.show(`<div class="top"><div class="title">${isBest ? 'New personal best' : 'Lap finished'}</div></div><div class="bottom"><div class="description">${time.toFixed(2)} s.${previous}</div></div>`, 'chapter', 5, null, 'lap')
+    }
+
+    updateBestLapElement()
+    {
+        const element = document.querySelector('.js-circuit-best')
+        const best = this.getBestLap()
+        if(element)
+            element.textContent = best === null ? 'no lap yet' : `${best.toFixed(2)} s`
     }
 }

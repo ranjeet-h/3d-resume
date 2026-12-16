@@ -32,10 +32,24 @@
     <meta name="apple-mobile-web-app-title" content="Ranjeet's" />
     <link rel="manifest" href="/favicons/site.webmanifest" />
     <meta name="theme-color" content="#1b1228" />
+    <link rel="alternate" type="text/html" href="./resume/" title="Plain-text resume">
+    <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Person", "name": "Ranjeet Harishchandre", "jobTitle": "Senior Full Stack Engineer", "email": "ranjeetharishchandre@gmail.com", "url": "https://ranjeet-h.github.io/3d-resume/", "sameAs": ["https://github.com/ranjeet-h", "https://www.linkedin.com/in/ranjeet-harishchandre-8bab48151/"], "worksFor": {"@type": "Organization", "name": "Reveal HealthTech"}, "knowsAbout": ["React", "Next.js", "TypeScript", "JavaScript", "Node.js", "Rust", "Web accessibility", "Web performance"]}</script>
     
 
 </head>
 <body>
+
+    <!-- Fast plain-HTML version for recruiters, screen readers and slow devices -->
+    <a class="skip-game" href="./resume/">Skip the game: read the resume</a>
+    <p class="intro-credit">Music by Kounine (CC0). Built on Bruno Simon's folio-2025 (MIT).</p>
+    <noscript>
+        <main class="noscript-resume">
+            <h1>Ranjeet Harishchandre, Senior Full Stack Engineer</h1>
+            <p>5.5 years building production web apps with React, Next.js and TypeScript. This is an interactive 3D resume and it needs JavaScript.
+            Read the plain version instead: <a href="./resume/">resume</a>, or <a href="./resume/Ranjeet-Harishchandre-Resume.pdf">download the PDF</a>.</p>
+        </main>
+    </noscript>
+
 
     <div class="js-fonts-loader fonts-loader">
         <div class="font nunito" data-font="400 20px Nunito"> </div>
@@ -45,7 +59,7 @@
     
     <div class="game">
 
-        <canvas class="js-canvas"></canvas>
+        <canvas class="js-canvas" role="img" aria-label="Interactive 3D resume. Drive a car with the arrow keys or WASD. A plain-text version is available through the skip link."></canvas>
 
         <!-- Touch buttons -->
         <div class="js-touch-buttons touch-buttons">
@@ -61,7 +75,7 @@
         </div>
 
         <!-- Menu trigger -->
-        <button class="js-menu-trigger menu-trigger">
+        <button class="js-menu-trigger menu-trigger" aria-label="Open the menu" title="Menu">
             <div class="button-inner">
                 <div class="icon-container">
                     <div class="icon">
@@ -74,7 +88,7 @@
         </button>
 
         <!-- Map trigger -->
-        <button class="js-map-trigger map-trigger">
+        <button class="js-map-trigger map-trigger" aria-label="Open the map" title="Map">
             <div class="button-inner">
                 <div class="icon-container">
                     <img class="map-icon" src="ui/map.svg" loading="lazy">
@@ -87,7 +101,7 @@
 
             <div class="inner">
 
-                <button class="js-close close">
+                <button class="js-close close" aria-label="Close the menu" title="Close">
                     <div class="button-inner">
                         <div class="icon-container">
                             <img class="icon is-default" src="ui/close.svg" loading="lazy">
@@ -99,7 +113,7 @@
                 <div class="js-navigation navigation">
 
                     <!-- Intro -->
-                    <button class="js-navigation-item item" data-name="home">
+                    <button class="js-navigation-item item" data-name="home" aria-label="Home" title="Home">
                         <div class="button-inner">
                             <div class="icon-container">
                                 <img src="ui/home.svg" loading="lazy">
@@ -108,7 +122,7 @@
                     </button>
 
                     <!-- Intro -->
-                    <button class="js-navigation-item item" data-name="options">
+                    <button class="js-navigation-item item" data-name="options" aria-label="Options" title="Options">
                         <div class="button-inner">
                             <div class="icon-container">
                                 <img src="ui/gear.svg" loading="lazy">
@@ -117,7 +131,7 @@
                     </button>
 
                     <!-- Controls -->
-                    <button class="js-navigation-item item" data-name="controls">
+                    <button class="js-navigation-item item" data-name="controls" aria-label="Controls" title="Controls">
                         <div class="button-inner">
                             <div class="icon-container">
                                 <img src="ui/controls/gamepad.svg" loading="lazy">
@@ -126,7 +140,7 @@
                     </button>
 
                     <!-- Achievements -->
-                    <button class="js-navigation-item item" data-name="achievements">
+                    <button class="js-navigation-item item" data-name="achievements" aria-label="Achievements" title="Achievements">
                         <div class="button-inner">
                             <div class="icon-container">
                                 <img src="ui/medal.svg" loading="lazy">
@@ -134,8 +148,17 @@
                         </div>
                     </button>
 
+                    <!-- Resume passport -->
+                    <button class="js-navigation-item item" data-name="resume" aria-label="Resume passport" title="Resume passport">
+                        <div class="button-inner">
+                            <div class="icon-container">
+                                <img src="ui/resume.svg" loading="lazy" alt="Resume">
+                            </div>
+                        </div>
+                    </button>
+
                     <!-- Circuit -->
-                    <button class="js-navigation-item item" data-name="circuit">
+                    <button class="js-navigation-item item" data-name="circuit" aria-label="Circuit time trial" title="Circuit time trial">
                         <div class="button-inner">
                             <div class="icon-container">
                                 <img src="ui/wheel.svg" loading="lazy">
@@ -144,7 +167,7 @@
                     </button>
 
                     <!-- Whispers -->
-                    <button class="js-navigation-item item" data-name="whispers" style="display:none">
+                    <button class="js-navigation-item item" data-name="whispers" aria-label="Whispers" title="Whispers" style="display:none">
                         <div class="button-inner">
                             <div class="icon-container">
                                 <img src="ui/whispers/whisper-fill.svg" loading="lazy">
@@ -153,7 +176,7 @@
                     </button>
 
                     <!-- Behind the scene -->
-                    <button class="js-navigation-item item" data-name="behindTheScene">
+                    <button class="js-navigation-item item" data-name="behindTheScene" aria-label="Behind the scene" title="Behind the scene">
                         <div class="button-inner">
                             <div class="icon-container">
                                 <img src="ui/question.svg" loading="lazy">
@@ -184,6 +207,11 @@
                         <!-- Achievements -->
                         <div class="js-preview preview achievements-preview">
                             <img class="background" src="ui/previews/achievements.webp" loading="lazy" draggable="false">
+                        </div>
+
+                        <!-- Resume passport -->
+                        <div class="js-preview preview resume-preview">
+                            <img class="background" src="ui/previews/home.webp" loading="lazy" draggable="false">
                         </div>
 
                         <!-- Circuit -->
@@ -558,14 +586,18 @@
                             </div>
                         </div>
 
+                        <!-- Resume passport (filled by Game/ResumePassport.js) -->
+                        <div class="js-content content resume-content">
+                            <div class="content-inner js-passport"></div>
+                        </div>
+
                         <!-- Circuit -->
                         <div class="js-content content circuit-content">
                             <div class="content-inner">
                                 <div class="title">Circuit</div>
                                 
-                                <p class="offline-element text text-danger">
-                                    <img src="ui/warning.svg" loading="lazy" alt="" class="icon"> Server currently offline. Scores can't be saved.
-                                </p>
+                                <p class="text">Time trial: drive a lap and beat your own record. Your best lap is kept on this device.</p>
+                                <p class="text circuit-best">Personal best: <strong class="js-circuit-best">no lap yet</strong></p>
 
                                 <div class="js-leaderboard-container leaderboard-container has-no-score">
                                     <div class="no-score">No score yet today</div>

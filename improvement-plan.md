@@ -240,3 +240,26 @@ Effort: 1 to 2 days. Highest practical value for hiring managers and automated s
 - 60 fps at 2x on the dev machine, governor still steps down on slow machines.
 - Phone number only inside the resume PDF (not in the site, source, data, tests or README); no analytics or third-party tracking requests.
 - `npm run build` and `npm run e2e` green, plus a real-Chrome visual pass on every changed area.
+
+---
+
+## Status (2026-12-16)
+
+Verified with `npm run e2e` (34 specs: existing 21 plus `features.spec.mjs` 13, all passing) and by looking at the screenshots in `test-results/`.
+
+**Done**
+- Phase 2: auto tour (`Game/Autopilot.js`, `data/tour.js`, `data/route.js`), `P` key, Space pause, Esc or any driving key takes over, Skip ahead, caption HUD with dots, buttons on the intro, under the map button and in Options, stuck handling (reverse, then hop), stops when the tab is hidden, no distance counted while touring, summary card waits until the tour ends. Not done: the "reduced motion" rule is satisfied only because the tour never starts by itself.
+- Phase 3A: chapters, HUD, ground arrows, Start here sign (the purple gate arches were removed on request), Skills Forge (37 tokens, category rack), project mascots, GitHub contribution wall (`npm run github-stats`), resume passport tab, milestone achievements (15), Impact Plaza, boards.
+- Phase 3: PDF (with phone, by decision), resume download and social props, Hire me booth and card, Education and impact signs.
+- Phase 4: `/resume/` page, skip link, noscript, JSON-LD, aria labels on the menu and canvas, Lite mode (phones, weak devices, `?lite`, remembered Options choice).
+- Phase 5: Start here and arrows, circuit personal best (local, no server), achievements trimmed, music credit on the intro and README, Distinctions sign hidden.
+- Phase 6: `vercel.json` cache and security headers, README, 404 page, `BASE_URL` override for Playwright.
+- Phase 1: share image generated (`static/share.png`, no og tag until there is a domain), 404 page, achievements rewritten in plain voice.
+
+**Not done (left out on purpose or still open)**
+- Career: floating tech-stack chips above each stone, year ticks and a "you are here" marker (the job boards already show the stack chips).
+- Lab: "why it exists" lines (needs your own words, not guesses). GID-128 benchmark is already in its card facts.
+- Phase 1: palette shift (`palette.png` and its `.ktx` copy), car livery, full tone-of-voice pass over the intro and controls text, lighter intro backdrop.
+- Testimonials (needs real quotes with permission).
+- Lighthouse run on `/resume/` (needs a package download, not run). Full keyboard and screen-reader pass was limited to labels, not a manual audit.
+- Running the e2e suite against the deployed URL (override exists, not run).

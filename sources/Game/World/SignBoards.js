@@ -46,7 +46,13 @@ export class SignBoards
 
             const player = this.game.player.position
             for(const item of this.items)
+            {
                 item.update(player)
+
+                // Standing in front of a board counts as having read it
+                if(Math.hypot(player.x - item.group.position.x, player.z - item.group.position.z) < 7)
+                    this.game.achievements.setProgress('boards', item.id)
+            }
         }, 12)
 
         for(const item of this.items)

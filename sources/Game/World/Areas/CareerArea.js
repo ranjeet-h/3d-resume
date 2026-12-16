@@ -313,6 +313,7 @@ export class CareerArea extends Area
 
             const span = Math.min(line.size, 6)
             const board = {}
+            board.key = key
             board.centerZ = line.origin.z - span * 0.5
             board.halfRange = span * 0.5 + 3
             board.instance = new InfoBoard({
@@ -367,7 +368,10 @@ export class CareerArea extends Area
             if(this.boards.active)
                 this.boards.active.instance.hide()
             if(closest)
+            {
                 closest.instance.show()
+                this.game.achievements.setProgress('jobs', closest.key)
+            }
             this.boards.active = closest
         }
     }

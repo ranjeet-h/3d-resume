@@ -30,6 +30,8 @@ import { Benches } from './Benches.js'
 import { Scenery } from './Scenery.js'
 import { ImpactPlaza } from './ImpactPlaza.js'
 import { SignBoards } from './SignBoards.js'
+import { ChapterGuide } from './ChapterGuide.js'
+import { GithubWall } from './GithubWall.js'
 
 export class World
 {
@@ -82,6 +84,8 @@ export class World
             this.areas = new Areas()
             this.impactPlaza = new ImpactPlaza()
             this.signBoards = new SignBoards()
+            this.chapterGuide = new ChapterGuide()
+            this.githubWall = new GithubWall()
         }
         else if(step === 2)
         {

@@ -7,6 +7,7 @@ import { InteractivePoints } from '../../InteractivePoints.js'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
 import { alea } from 'seedrandom'
 import { Area } from './Area.js'
+import { SkillForge } from '../SkillForge.js'
 
 export class CookieArea extends Area
 {
@@ -31,6 +32,7 @@ export class CookieArea extends Area
         this.setActualCookies()
         this.setInteractivePoint()
         this.setCounter()
+        this.setSkillForge()
         this.setAchievement()
     }
 
@@ -270,7 +272,7 @@ export class CookieArea extends Area
     {
         this.game.interactivePoints.create(
             this.references.items.get('interactivePoint')[0].position,
-            'Accept cookie',
+            'Forge a skill',
             InteractivePoints.ALIGN_RIGHT,
             InteractivePoints.STATE_CONCEALED,
             () =>
@@ -375,7 +377,7 @@ export class CookieArea extends Area
             if(!this.counter.initialised)
                 return
 
-            const formatedValue = this.counter.value.toLocaleString('en-US')
+            const formatedValue = `${this.counter.value} / ${this.skillForge ? this.skillForge.total : 0}`
             
             // Canvas
             const textSize = context.measureText(formatedValue)
@@ -400,55 +402,16 @@ export class CookieArea extends Area
             this.counter.texture.needsUpdate = true
         }
 
-        /**
-         * Server
-         */
-        this.throttleAmount = 0
-        this.counter.throttleUpdate = () =>
-        {
-            if(this.throttleAmount > 0)
-            {
-                this.game.server.send({
-                    type: 'cookiesInsert',
-                    amount: this.throttleAmount
-                })
-                this.throttleAmount = 0
-            }
-        }
-        
-        setInterval(() =>
-        {
-            this.counter.throttleUpdate()
-        }, 1000)
+        // Always shown: the counter is the number of skills forged (no server needed)
+        this.counter.init()
+    }
 
-        // Server message event
-        this.game.server.events.on('message', (data) =>
-        {
-            // Init and insert
-            if(data.type === 'init' || data.type === 'cookiesUpdate')
-            {
-                if(data.cookiesCount > this.counter.value)
-                {
-                    this.counter.value = data.cookiesCount
-                    this.counter.update()
-                }
-            }
-        })
-
-        // Message already received
-        if(this.game.server.initData)
-        {
-            this.counter.value = this.game.server.initData.cookiesCount
-        }
-
-        // Server connect / disconnect
-        if(this.game.server.connected)
-            this.counter.init()
-            
-        this.game.server.events.on('connected', () =>
-        {
-            this.counter.init()
-        })
+    // The oven forges skill tokens (Skills Forge) instead of cookies
+    setSkillForge()
+    {
+        this.skillForge = new SkillForge(this)
+        this.counter.value = this.skillForge.forged
+        this.counter.update()
     }
 
     setAchievement()
@@ -461,43 +424,7 @@ export class CookieArea extends Area
 
     accept()
     {
-        // Cookies
-        const object = this.cookies.objects[this.cookies.currentIndex]
-
-        const spawnPosition = this.cookies.spawnerPosition.clone()
-        spawnPosition.z += Math.random() - 0.5
-        object.physical.body.setTranslation(spawnPosition)
-        object.physical.body.setEnabled(true)
-        this.game.ticker.wait(2, () =>
-        {
-            const impulse = {
-                x: (Math.random() - 0.5) * this.cookies.mass * 2,
-                y: Math.random() * this.cookies.mass * 3,
-                z: this.cookies.mass * 7
-            }
-            object.physical.body.applyImpulse(impulse, true)
-            object.physical.body.applyTorqueImpulse({ x: 0, y: 0, z: 0 }, true)
-        })
-
-        this.cookies.currentIndex = (this.cookies.currentIndex + 1) % this.cookies.count
-
-        this.cookies.visibleCount = Math.min(this.cookies.visibleCount + 1, this.cookies.count)
-
-        // Oven heat
-        this.ovenHeat.scale.z = 2
-        gsap.to(this.ovenHeat.scale, { z: 1, overwrite: true, duration: 2, delay: 0.2, ease: 'power1.inOut' })
-
-        // Counter
-        this.counter.add()
-
-        // Sound
-        this.sounds.ding.play()
-
-        // Actual cookie
-        document.cookie = `acceptedCookies=${++this.actualCookies.count}`
-
-        // Achievement
-        this.game.achievements.addProgress('cookie')
+        this.skillForge.forge()
     }
 
     update()

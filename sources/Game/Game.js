@@ -49,6 +49,8 @@ import { Options } from './Options.js'
 import gsap from 'gsap'
 import { Map } from './Map.js'
 import { Chapters } from './Chapters.js'
+import { ResumePassport } from './ResumePassport.js'
+import { Autopilot } from './Autopilot.js'
 
 export class Game
 {
@@ -198,6 +200,8 @@ export class Game
         this.world.step(1)
         this.overlay = new Overlay()
         this.chapters = new Chapters()
+        this.resumePassport = new ResumePassport()
+        this.autopilot = new Autopilot()
 
         // Pre-render if quality high
         if(this.quality.level === 0 && this.rendering.renderer.backend.isWebGPUBackend)
