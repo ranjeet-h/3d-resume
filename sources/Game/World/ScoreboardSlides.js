@@ -232,8 +232,14 @@ export class ScoreboardSlides
             {
                 const x = left + i * columnWidth
                 c.fillStyle = slide.accent
-                c.font = font(bold, 150)
-                c.fillText(stat.value, x, 400)
+                let valueSize = 150
+                c.font = font(bold, valueSize)
+                while(c.measureText(stat.value).width > columnWidth - 36 && valueSize > 72)
+                {
+                    valueSize -= 6
+                    c.font = font(bold, valueSize)
+                }
+                c.fillText(stat.value, x, 400, columnWidth - 36)
 
                 c.fillStyle = '#d8d0f2'
                 c.font = font(medium, 32)

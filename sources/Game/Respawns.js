@@ -36,6 +36,14 @@ export class Respawns
                 rotation: child.rotation.y
             }
 
+            // A slight northward heading gives the first drive a clear lane
+            // and avoids sending a fresh spawn toward the explosive shortcut.
+            if(name === 'landing')
+                item.rotation = 0.34
+
+            if(name === 'projects' || name === 'bridge')
+                item.rotation = Math.PI / 4
+
             if(removed.has(name))
                 continue
 

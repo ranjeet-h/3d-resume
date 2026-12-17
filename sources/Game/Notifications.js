@@ -58,6 +58,29 @@ export class Notifications
 
     show(html = '', type = '', duration = 3, clickCallback = null, id = null)
     {
+        // The tour caption is its only narration layer; gameplay toasts would cover it and the scene.
+        if(document.documentElement.classList.contains('is-touring'))
+            return false
+
+        // A newer chapter arrival replaces stale chapter-location toasts only.
+        // Achievement, forge, tour and lap feedback remains queued as before.
+        const isChapterArrival = type === 'chapter' && typeof id === 'string' && id.startsWith('chapter-')
+        if(isChapterArrival)
+        {
+            if(this.current?.id === id)
+                return false
+
+            this.pendings = this.pendings.filter(([, pendingType, , , pendingId]) =>
+                !(pendingType === 'chapter' && typeof pendingId === 'string' && pendingId.startsWith('chapter-')))
+
+            if(this.current?.id?.startsWith('chapter-'))
+            {
+                this.pendings.unshift([ html, type, duration, clickCallback, id ])
+                this.hide()
+                return false
+            }
+        }
+
         // Pending
         if(this.current)
         {
@@ -77,16 +100,18 @@ export class Notifications
         }
 
         this.state = Notifications.STATE_VISIBLE
+        this.element.classList.toggle('has-chapter-toast', type === 'chapter')
 
         const item = {}
 
         item.id = id
+        item.type = type
         item.element = document.createElement('div')
         item.element.classList.add('notification')
 
         if(type)
             item.element.classList.add(`is-${type}`)
-            
+
         item.element.innerHTML = html
 
         item.timeBar = document.createElement('div')
@@ -100,12 +125,13 @@ export class Notifications
                 this.items.removeChild(item.element)
                 this.current = null
                 this.state = Notifications.STATE_HIDDEN
-                
                 if(this.pendings.length)
                 {
                     const pending = this.pendings.shift()
                     this.show(...pending)
                 }
+                else
+                    this.element.classList.remove('has-chapter-toast')
             }
         })
 
@@ -146,6 +172,15 @@ export class Notifications
         this.items.append(item.element)
 
         this.current = item
+    }
+
+    /** Clear location-specific feedback when the player is moved to a new place. */
+    clear()
+    {
+        this.pendings.length = 0
+        this.timeHold = false
+        if(this.current && this.state !== Notifications.STATE_HIDDEN)
+            this.hide()
     }
 
     hide()

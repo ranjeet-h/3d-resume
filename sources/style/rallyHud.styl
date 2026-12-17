@@ -1,0 +1,83 @@
+// Shared rally palette for the chapter tracker and the right-side navigation rail.
+.menu-trigger .button-inner
+.map-trigger .button-inner
+    border-radius 14px 0 0 14px
+    background #211d24
+    box-shadow 0 3px 12px rgba(22, 16, 18, 0.32)
+
+    &::after
+        border-color #fff0d6
+        border-radius 11px 0 0 11px
+        opacity 0.72
+
+.chapters .pill
+    border 1px solid rgba(255, 240, 214, 0.5)
+    border-radius 15px
+    background #211d24
+    box-shadow 0 3px 12px rgba(22, 16, 18, 0.32)
+
+    .step
+        color #ffb84a
+
+    .name
+        color #fff0d6
+
+    .dots .dot.is-current
+        background #ffb84a
+
+.tour-trigger
+    top 120px
+    height 44px
+    padding 0 12px
+    border-radius 14px 0 0 14px
+    background #211d24
+    box-shadow 0 3px 12px rgba(22, 16, 18, 0.32)
+
+    &:hover
+    &:focus-visible
+        background #302a32
+
+    html.is-touring &
+        display none
+
+.resume-quick-link
+    right 0
+    top 170px
+    height 44px
+    padding 0 12px
+    display none
+    align-items center
+    border-radius 14px 0 0 14px
+    background #211d24
+    box-shadow 0 3px 12px rgba(22, 16, 18, 0.32)
+
+    html.is-started &
+        display flex
+
+    &:hover
+    &:focus-visible
+        background #302a32
+
+@media only screen and (max-width: 520px)
+    .menu-trigger
+    .map-trigger
+        width 40px
+        height 40px
+
+    .map-trigger
+        top 64px
+
+    .tour-trigger
+        top 108px
+        height 40px
+
+    .resume-quick-link
+        top 152px
+        height 40px
+
+    .chapters .pill
+        gap 6px
+        padding 0 9px
+
+        .dots
+            display none

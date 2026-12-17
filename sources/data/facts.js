@@ -4,9 +4,9 @@
 
 // Big numbers: `value` is built as extruded 3D text, so only A-Z, 0-9, + . % are allowed.
 export const stats = [
-    { value: '5.5',  source: 'Experience',        label: 'years building production web apps',       accent: '#8a3ff0' },
+    { value: '5.5',  source: 'Experience',           label: 'years building production web apps',      accent: '#8a3ff0' },
     { value: '1M+',  source: 'Recruiterflow',     label: 'users a week on the form I redesigned',     accent: '#ff8039' },
     { value: '50+',  source: 'Reveal HealthTech', label: 'technical interviews conducted',            accent: '#2f9bff' },
     { value: '5',    source: 'Stackera',          label: 'DeFi and crypto products shipped',          accent: '#e8a317' },
-    { value: '19M',  source: 'Open source',       label: 'ops/sec, GID-128 ID library on Node.js',    accent: '#1fb87a' },
+    { value: '19M',  source: 'GID-128 benchmark', label: 'approx. Node.js ops/sec in project tests',  accent: '#1fb87a' },
 ]

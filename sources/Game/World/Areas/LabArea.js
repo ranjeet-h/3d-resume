@@ -10,6 +10,8 @@ import { Inputs } from '../../Inputs/Inputs.js'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
 import { Area } from './Area.js'
 
+const CARD_ASSET_VERSION = '?v=20261217-posters'
+
 export class LabArea extends Area
 {
     static DIRECTION_PREVIOUS = 1
@@ -36,6 +38,7 @@ export class LabArea extends Area
 
         this.setSounds()
         this.setInteractivePoint()
+        this.setReadingCue()
         this.setInputs()
         this.setCinematic()
         this.setShadeMix()
@@ -78,7 +81,7 @@ export class LabArea extends Area
             positions: this.references.items.get('mecanism')[0].position,
             onPlaying: (item) =>
             {
-                const absoluteSpeed = Math.abs(this.scroller.speed)
+                const absoluteSpeed = Math.abs(this.scroller?.speed ?? 0)
                 item.volume = remapClamp(absoluteSpeed, 0, 6, 0, 0.5)
                 item.rate = remapClamp(absoluteSpeed, 0, 6, 0.95, 1.05)
             }
@@ -110,6 +113,63 @@ export class LabArea extends Area
                 this.game.inputs.interactiveButtons.removeItems(['interact'])
             }
         )
+    }
+
+    setReadingCue()
+    {
+        const point = this.references.items.get('interactivePoint')[0].position
+        const canvas = document.createElement('canvas')
+        canvas.width = 512
+        canvas.height = 512
+        const c = canvas.getContext('2d')
+
+        c.clearRect(0, 0, 512, 512)
+        c.fillStyle = 'rgba(12, 33, 47, 0.84)'
+        c.beginPath()
+        c.arc(256, 256, 244, 0, Math.PI * 2)
+        c.fill()
+        c.strokeStyle = '#39d3d0'
+        c.lineWidth = 12
+        c.beginPath()
+        c.arc(256, 256, 226, 0, Math.PI * 2)
+        c.stroke()
+        c.setLineDash([ 12, 18 ])
+        c.lineWidth = 4
+        c.beginPath()
+        c.arc(256, 256, 196, 0, Math.PI * 2)
+        c.stroke()
+        c.setLineDash([])
+
+        c.fillStyle = '#aef9f4'
+        c.textAlign = 'center'
+        c.textBaseline = 'middle'
+        c.font = '800 72px "Pally-Bold", "Nunito", sans-serif'
+        c.fillText('LAB', 256, 227)
+        c.font = '700 25px "Pally-Bold", "Nunito", sans-serif'
+        c.letterSpacing = '4px'
+        c.fillText('OPEN SOURCE', 256, 294)
+        c.fillStyle = '#39d3d0'
+        c.beginPath()
+        c.moveTo(256, 350)
+        c.lineTo(226, 322)
+        c.lineTo(286, 322)
+        c.closePath()
+        c.fill()
+
+        const texture = new THREE.CanvasTexture(canvas)
+        texture.colorSpace = THREE.SRGBColorSpace
+        texture.generateMipmaps = false
+        texture.minFilter = THREE.LinearFilter
+        const material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, side: THREE.DoubleSide })
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 3.1), material)
+        mesh.rotation.x = - Math.PI * 0.5
+        mesh.rotation.z = Math.PI * 0.25 // Face the default camera like the Projects pads
+
+        this.readingCue = new THREE.Group()
+        this.readingCue.position.set(point.x, 0.065, point.z)
+        this.readingCue.add(mesh)
+        this.readingCue.visible = false
+        this.game.scene.add(this.readingCue)
     }
 
     setInputs()
@@ -454,7 +514,7 @@ export class LabArea extends Area
         // Get resource and load
         this.images.getResourceAndLoad = (key) =>
         {
-            const path = `lab/images/${key}`
+            const path = `lab/images/${key}${CARD_ASSET_VERSION}`
             
             // Try to retrieve resource
             let resource = this.images.resources.get(key)
@@ -837,7 +897,7 @@ export class LabArea extends Area
                             return
 
                         this.game.resourcesLoader.loadImage(
-                            `lab/images/${project.imageMini}`,
+                            `lab/images/${project.imageMini}${CARD_ASSET_VERSION}`,
                             (loadedTexture) =>
                             {
                                 const alpha = uniform(0)
@@ -1276,6 +1336,7 @@ export class LabArea extends Area
 
         // State
         this.state = LabArea.STATE_OPENING
+        document.documentElement.classList.add('is-project-lab-cinematic')
 
         if(this.stateTransition)
             this.stateTransition.kill()
@@ -1343,6 +1404,7 @@ export class LabArea extends Area
         {
             this.state = LabArea.STATE_CLOSED
             this.stateTransition = null
+            document.documentElement.classList.remove('is-project-lab-cinematic')
         })
 
         // Input filters
@@ -1447,6 +1509,9 @@ export class LabArea extends Area
 
     update()
     {
+        if(this.readingCue)
+            this.readingCue.visible = this.game.reveal.step === 2
+
         if(this.state !== LabArea.STATE_CLOSED)
         {
             this.scroller.animate()

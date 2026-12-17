@@ -7,6 +7,7 @@ export default [
         title: 'Narrator',
         titleSmall: [ 'Narrator' ],
         url: 'https://zenodo.org/records/18671099',
+        repository: 'https://github.com/ranjeet-h/narrator',
         attributes:
         {
             role: 'Python · FastAPI',

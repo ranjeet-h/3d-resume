@@ -159,3 +159,29 @@
 
             .time-bar
                 background #ff6a7c
+
+.notifications.has-chapter-toast
+    top auto
+    right auto
+    bottom 20px
+    left 50%
+    z-index 14
+    transform translateX(-50%)
+    width calc(100% - 32px)
+    max-width 520px
+
+    .items
+        top auto
+        bottom 0
+
+html.is-mode-touch .notifications.has-chapter-toast
+    bottom calc(20vh + env(safe-area-inset-bottom) + 12px)
+
+.notifications.has-chapter-toast .notification.is-chapter
+    transform translateY(calc(100% + 20px))
+
+    &.is-visible
+        transform translateY(0)
+
+    &.is-leaving
+        transform translateY(calc(100% + 20px)) scale(0.96)

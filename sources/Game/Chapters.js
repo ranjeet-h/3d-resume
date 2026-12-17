@@ -23,6 +23,8 @@ export class Chapters
 
         this.items = chaptersData.map((data) => ({ ...data, done: false }))
         this.finaleShown = false
+        this.finaleDelay = null
+        this.finaleAutoPending = false
         this.listOpen = false
         this.load()
 
@@ -93,7 +95,9 @@ export class Chapters
             <div class="top"><div class="title">Chapter ${number}: ${item.title}</div><div class="progress">${this.doneCount} / ${this.items.length}</div></div>
             <div class="bottom"><div class="description">${item.caption}</div></div>
         `
-        this.game.notifications.show(html, 'chapter', 5, null, `chapter-${item.id}`)
+        // Hello is already visible in the spawn scene and tracker; its large toast obscures the opening drive.
+        if(item.id !== 'hello')
+            this.game.notifications.show(html, 'chapter', 5, null, `chapter-${item.id}`)
 
         if(this.doneCount === this.items.length && !this.finaleShown)
         {
@@ -102,13 +106,31 @@ export class Chapters
             // During the auto tour the summary waits for the end of the tour (see Autopilot.stop)
             if(this.game.autopilot && this.game.autopilot.active)
                 this.finalePending = true
+            else if(this.isReadingPresentation())
+                this.finaleAutoPending = true
             else
-                gsap.delayedCall(2.5, () => this.showFinale())
+            {
+                this.finaleDelay = gsap.delayedCall(2.5, () =>
+                {
+                    this.finaleDelay = null
+                    if(this.doneCount !== this.items.length || !this.finaleShown)
+                        return
+                    if(this.isReadingPresentation())
+                        this.finaleAutoPending = true
+                    else
+                        this.showFinale()
+                })
+            }
         }
     }
 
     reset()
     {
+        this.finaleDelay?.kill()
+        this.finaleDelay = null
+        this.finaleAutoPending = false
+        this.finalePending = false
+
         for(const item of this.items)
             item.done = false
 
@@ -122,7 +144,13 @@ export class Chapters
 
     go(item)
     {
-        this.game.player.respawn(item.area, () =>
+        // Proof is tracked by the existing Achievements area, but its useful
+        // arrival point is the measured Impact Plaza parking spot.
+        const respawnName = item.id === 'proof' && this.game.respawns.getByName('impactPlaza')
+            ? 'impactPlaza'
+            : item.area
+
+        this.game.player.respawn(respawnName, () =>
         {
             this.game.view.focusPoint.isTracking = true
         })
@@ -193,7 +221,7 @@ export class Chapters
         {
             event.currentTarget.blur()
             this.toggleList(false)
-            this.showFinale()
+            this.showFinale('summary')
         })
 
         this.element.querySelector('.restart').addEventListener('click', (event) =>
@@ -226,7 +254,7 @@ export class Chapters
 
         if(current)
         {
-            this.stepElement.textContent = `Chapter ${this.items.indexOf(current) + 1} of ${total}`
+            this.stepElement.textContent = `Next · ${this.items.indexOf(current) + 1} of ${total}`
             this.nameElement.textContent = current.title
         }
         else
@@ -330,22 +358,26 @@ export class Chapters
 
     setFinale()
     {
-        const links = socialData.filter(link => link.url).map(link =>
+        const priority = { 'Resume PDF': 0, 'Resume page': 1, 'Mail': 2, 'LinkedIn': 3, 'GitHub': 4 }
+        const links = socialData.filter(link => link.url).sort((a, b) => (priority[a.name] ?? 5) - (priority[b.name] ?? 5)).map(link =>
         {
             const external = link.url.startsWith('http') ? ' target="_blank" rel="noopener noreferrer"' : ''
             const download = link.icon === 'pdf' ? ' download' : ''
-            return `<a class="finale-link" href="${link.url}"${external}${download}>${link.name}</a>`
+            const primary = link.icon === 'pdf' ? ' is-primary' : ''
+            return `<a class="finale-link${primary}" href="${link.url}"${external}${download}>${link.name}</a>`
         }).join('')
 
         this.finale = document.createElement('div')
         this.finale.classList.add('chapters-finale')
         this.finale.setAttribute('role', 'dialog')
-        this.finale.setAttribute('aria-label', 'Resume complete')
+        this.finale.setAttribute('aria-modal', 'true')
+        this.finale.setAttribute('aria-label', 'Résumé summary')
+        this.finale.setAttribute('tabindex', '-1')
         this.finale.innerHTML = /* html */`
             <div class="finale-card">
                 <div class="finale-kicker js-finale-kicker">All ${this.items.length} chapters done</div>
                 <div class="finale-title js-finale-title">That's the full resume.</div>
-                <p class="finale-text">Ranjeet Harishchandre, Senior Full Stack Engineer. 5.5 years building React, Next.js and TypeScript products, building healthcare-grade frontends, and open-sourcing the rest.</p>
+                <p class="finale-text js-finale-text"></p>
                 <div class="finale-links">${links}</div>
                 <button type="button" class="finale-close">Keep exploring</button>
             </div>
@@ -357,20 +389,82 @@ export class Chapters
             event.currentTarget.blur()
             this.hideFinale()
         })
+
+        document.addEventListener('keydown', event =>
+        {
+            if(!this.finale.classList.contains('is-visible'))
+                return
+
+            event.stopPropagation()
+            event.stopImmediatePropagation()
+
+            if(event.code === 'Escape')
+            {
+                event.preventDefault()
+                this.hideFinale()
+                return
+            }
+
+            if(event.code === 'Tab')
+            {
+                const focusable = [ ...this.finale.querySelectorAll('a[href], button:not([disabled])') ]
+                if(!focusable.length)
+                {
+                    event.preventDefault()
+                    this.finale.focus()
+                    return
+                }
+
+                const first = focusable[0]
+                const last = focusable[focusable.length - 1]
+                if(event.shiftKey && (document.activeElement === first || document.activeElement === this.finale || !this.finale.contains(document.activeElement)))
+                {
+                    event.preventDefault()
+                    last.focus()
+                }
+                else if(!event.shiftKey && (document.activeElement === last || document.activeElement === this.finale || !this.finale.contains(document.activeElement)))
+                {
+                    event.preventDefault()
+                    first.focus()
+                }
+            }
+        })
     }
 
-    // mode 'hire' is the contact card of the Hire-me booth, anything else the "full resume" card
+    // 'summary' can open before completion, 'finale' follows all chapters, 'hire' comes from the contact area.
     showFinale(mode = 'finale')
     {
+        if(!this.finale.classList.contains('is-visible'))
+            this.finaleOpener = document.activeElement
+
         const hire = mode === 'hire'
-        this.finale.querySelector('.js-finale-kicker').textContent = hire ? 'Let\'s talk' : `All ${this.items.length} chapters done`
-        this.finale.querySelector('.js-finale-title').textContent = hire ? 'Hire me.' : 'That\'s the full resume.'
+        const complete = mode === 'finale' && this.doneCount === this.items.length
+        const kicker = this.finale.querySelector('.js-finale-kicker')
+        const title = this.finale.querySelector('.js-finale-title')
+        const copy = this.finale.querySelector('.js-finale-text')
+        kicker.textContent = hire ? 'Let\'s talk' : complete ? `All ${this.items.length} chapters done` : `Résumé · ${this.doneCount} of ${this.items.length} chapters`
+        title.textContent = hire ? 'Hire me.' : complete ? 'That\'s the full resume.' : 'A quick overview.'
+        copy.textContent = hire
+            ? 'Senior Full Stack Engineer with 5.5 years building React, Next.js and TypeScript products. Reach out by email or connect below.'
+            : complete
+                ? 'Senior Full Stack Engineer with 5.5 years building React, Next.js and TypeScript products, including HIPAA-compliant healthcare software.'
+                : `Senior Full Stack Engineer with 5.5 years building React, Next.js and TypeScript products. You have completed ${this.doneCount} of ${this.items.length} chapters.`
         this.finale.classList.add('is-visible')
+        this.finale.focus()
     }
 
     hideFinale()
     {
+        if(!this.finale.classList.contains('is-visible'))
+            return
+
         this.finale.classList.remove('is-visible')
+        const opener = this.finaleOpener
+        this.finaleOpener = null
+        if(opener?.isConnected && !this.finale.contains(opener) && opener.getClientRects().length)
+            opener.focus()
+        else
+            this.pill?.focus()
     }
 
     // ---------- Tick ----------
@@ -383,6 +477,13 @@ export class Chapters
             this.beacon.group.visible = false
             this.beacon.targetId = null
             return
+        }
+
+        if(this.finaleAutoPending && !this.isReadingPresentation())
+        {
+            this.finaleAutoPending = false
+            if(this.finaleShown && this.doneCount === this.items.length)
+                this.showFinale()
         }
         this.updateBeaconTarget()
 
@@ -427,5 +528,11 @@ export class Chapters
             if(arrived)
                 this.complete(item)
         }
+    }
+
+    isReadingPresentation()
+    {
+        const html = document.documentElement
+        return html.classList.contains('is-reading-board') || html.classList.contains('is-project-lab-cinematic')
     }
 }

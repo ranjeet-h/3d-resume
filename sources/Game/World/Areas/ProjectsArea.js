@@ -10,6 +10,8 @@ import { Inputs } from '../../Inputs/Inputs.js'
 import { MeshDefaultMaterial } from '../../Materials/MeshDefaultMaterial.js'
 import { Area } from './Area.js'
 
+const CARD_ASSET_VERSION = '?v=20261217-posters'
+
 export class ProjectsArea extends Area
 {
     static DIRECTION_PREVIOUS = 1
@@ -472,7 +474,7 @@ export class ProjectsArea extends Area
         // Get resource and load
         this.images.getResourceAndLoad = (key) =>
         {
-            const path = `projects/images/${key}`
+            const path = `projects/images/${key}${CARD_ASSET_VERSION}`
             
             // Try to retrieve resource
             let resource = this.images.resources.get(key)
@@ -1302,6 +1304,7 @@ export class ProjectsArea extends Area
 
         // State
         this.state = ProjectsArea.STATE_OPENING
+        document.documentElement.classList.add('is-project-lab-cinematic')
 
         if(this.stateTransition)
             this.stateTransition.kill()
@@ -1374,6 +1377,7 @@ export class ProjectsArea extends Area
         {
             this.state = ProjectsArea.STATE_CLOSED
             this.stateTransition = null
+            document.documentElement.classList.remove('is-project-lab-cinematic')
         })
 
         // Input filters

@@ -26,6 +26,18 @@ export default {
         wasm(),
         restart({ restart: [ '../static/**', ] }), // Restart server on static file change
         nodePolyfills(),
+        // The published site serves /resume/ as its folder page. The dev server would answer with the game instead
+        {
+            name: 'resume-page-in-dev',
+            configureServer(server)
+            {
+                server.middlewares.use((request, response, next) =>
+                {
+                    request.url = request.url.replace(/^\/resume\/(?=\?|$)/, '/resume/index.html')
+                    next()
+                })
+            }
+        },
         // basicSsl()
     ]
 }

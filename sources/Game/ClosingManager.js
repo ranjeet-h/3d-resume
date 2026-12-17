@@ -20,6 +20,11 @@ export class ClosingManager
         // Close input => Go through everything that can be closed
         this.game.inputs.events.on('close', (action) =>
         {
+            // The board also needs the release edge to distinguish its opening
+            // gamepad-cross press from a later back press.
+            if(this.game.world.signBoards?.handleClose(action))
+                return
+
             if(action.active)
             {
                 // Whispers flag select => Close

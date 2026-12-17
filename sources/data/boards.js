@@ -15,7 +15,8 @@ export default [
                 subtitle: 'Senior Full Stack Engineer',
                 meta: '5.5 years of experience',
                 bullets: [
-                    'Builds scalable production web apps with React, Next.js and TypeScript.',
+                    'Senior full stack engineer with frontend depth in React, Next.js and TypeScript.',
+                    'Redesigned a recruiting form used by 1M+ people every week.',
                     'Strong in component architecture, performance and accessibility.',
                     'Full stack with Node.js, FastAPI and MongoDB, plus open-source Rust.'
                 ],
@@ -79,40 +80,21 @@ export default [
                 title: 'Narrator',
                 subtitle: 'Published research on Zenodo',
                 meta: 'zenodo.org/records/18671099',
+                links: [ { label: 'GitHub repository', url: 'https://github.com/ranjeet-h/narrator' } ],
                 bullets: [
                     'Local-first audiobook generation with a deterministic 7-stage pipeline.',
                     'Docling, Kokoro TTS, FFmpeg and FastAPI, with durable, restartable SQLite state.'
                 ],
                 chips: [ 'Research', 'Local-first' ]
             },
-            {
-                title: 'GID-128',
-                subtitle: 'Open-source ID library',
-                meta: 'github.com/ranjeet-h/giga-id',
-                bullets: [
-                    'Fast, sortable 128-bit identifiers with a Rust core and JS/TS and Python bindings.',
-                    'About 19M ops/sec on Node.js and 1.2M on Python, ahead of UUIDv4 and ULID.'
-                ],
-                chips: [ 'Rust', 'TypeScript', 'Python' ]
-            },
-            {
-                title: 'rh-mi-icon-data',
-                subtitle: 'Published npm CLI and React runtime',
-                meta: 'github.com/ranjeet-h/rh-mi-icon-data',
-                bullets: [
-                    'Material Symbols served on demand through GitHub and jsDelivr, not bundled.',
-                    'Deterministic versioning with Git tags.'
-                ],
-                chips: [ 'npm', 'React', 'CLI' ]
-            }
         ]
     },
     {
         id: 'skills',
         title: 'Skills',
         theme: 'green',
-        x: 9, z: 27.2, // On the grass behind the oven: clear of the stone road, the trees, the route and the token landing zone
-        respawn: { x: 11.5, z: 35 }, // parking spot used by the map pin (open pavement by the cookie oven)
+        x: 4.5, z: 26.7, // Clear of the oven counter, banner and lamp post, so nothing covers the screen
+        respawn: { x: 7, z: 29.2, rotation: 0 }, // drives straight out
         pages: [
             {
                 title: 'Frontend',
@@ -162,7 +144,8 @@ export default [
         id: 'moreWork',
         title: 'More work',
         theme: 'gold',
-        x: -1.5, z: 16, // Open pavement north of the stone road (it used to stand on the road)
+        x: 2.5, z: 39.5, // Open ground off the race track and paths, nothing in front of the screen
+        respawn: { x: 5, z: 42, rotation: 0 }, // drives straight out
         pages: [
             {
                 title: 'Excalidraw Local',
@@ -228,9 +211,10 @@ export default [
     },
     {
         id: 'apps',
-        title: 'Apps',
+        title: 'Apps & Tools',
         theme: 'teal',
         x: 26.5, z: 58,
+        respawn: { x: 29, z: 60.5, rotation: Math.PI / 4 },
         pages: [
             {
                 title: 'Resume Grader',
@@ -245,7 +229,7 @@ export default [
             },
             {
                 title: 'Provenance',
-                subtitle: 'Local-first workspace for educators',
+                subtitle: 'Local-first academic text-reuse detection',
                 meta: 'github.com/ranjeet-h/provenance',
                 bullets: [
                     'Compares selected submissions and reference work, and links every match to its source passage.',
@@ -297,6 +281,27 @@ export default [
                     'Offline Android app, version 0.4.0.'
                 ],
                 chips: [ 'Android', 'Encryption', 'Offline' ]
+            },
+            {
+                title: 'GID-128',
+                subtitle: 'Open-source sortable ID library',
+                meta: 'github.com/ranjeet-h/giga-id',
+                bullets: [
+                    'Rust core with JavaScript/TypeScript and Python bindings for 128-bit identifiers.',
+                    'Project benchmarks report about 19M ops/sec on Node.js and 1.2M on Python, with results dependent on runtime and test setup.',
+                    'Measured ahead of UUIDv4 and ULID in the project benchmarks.'
+                ],
+                chips: [ 'Rust', 'TypeScript', 'Python' ]
+            },
+            {
+                title: 'rh-mi-icon-data',
+                subtitle: 'Published npm CLI and React runtime',
+                meta: 'github.com/ranjeet-h/rh-mi-icon-data',
+                bullets: [
+                    'Material Symbols load on demand through GitHub and jsDelivr instead of bundling full icon sets.',
+                    'Deterministic releases use Git tags.'
+                ],
+                chips: [ 'npm', 'React', 'CLI' ]
             }
         ]
     },
@@ -304,8 +309,8 @@ export default [
         id: 'sideProjects',
         title: 'Side projects',
         theme: 'red',
-        x: 4.2, z: 51.2,
-        respawn: { x: 7.2, z: 54.2 },
+        x: 3.5, z: 51.9,
+        respawn: { x: 7.2, z: 54.2, rotation: - Math.PI / 4 },
         pages: [
             {
                 title: 'QuillFix',
@@ -334,8 +339,8 @@ export default [
                 subtitle: 'Multi-cloud deployment platform',
                 meta: 'Private repository',
                 bullets: [
-                    'CLI, control-plane services and a management dashboard in one monorepo.',
-                    'Threshold-driven automatic and manual failover, cost services and Azure provisioning.',
+                    'CLI, REST/gRPC control plane and operations dashboard in one monorepo.',
+                    'Cost intelligence, rollback and threshold-driven failover across AWS, GCP, Azure and Cloudflare.',
                     'Deploys images, Dockerfile or Compose apps, or Go, Node, Python, Java, .NET and Rust sources.'
                 ],
                 chips: [ 'Go', 'Multi-cloud', 'Failover' ]
@@ -398,8 +403,8 @@ export default [
         id: 'hire',
         title: 'Hire me',
         theme: 'pink',
-        x: 34.5, z: -14,
-        respawn: { x: 31, z: -9.5 },
+        x: 34.9, z: -14.4, // Just clear of the lamp post behind the left frame
+        respawn: { x: 36.76, z: -11.74 },
         pages: [
             {
                 title: 'Email',
@@ -434,7 +439,7 @@ export const scoreboardSlides = [
         kicker: 'HELLO',
         title: 'Ranjeet Harishchandre',
         subtitle: 'Senior Full Stack Engineer',
-        lines: [ '5.5 years shipping React, Next.js and TypeScript' ],
+        lines: [ '5.5 years building production apps with React, Next.js and TypeScript' ],
         accent: '#a257ff'
     },
     {
@@ -452,7 +457,7 @@ export const scoreboardSlides = [
         stats: [
             { value: '1M+', label: 'users a week on the form I redesigned' },
             { value: '50+', label: 'technical interviews conducted' },
-            { value: '19M', label: 'ops/sec in my open-source ID library' }
+            { value: '19M', label: 'approx. Node.js ops/sec in GID-128 project benchmarks' }
         ],
         accent: '#ff8039'
     },

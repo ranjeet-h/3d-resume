@@ -482,7 +482,11 @@ export class PhysicsVehicle
         brake *= this.brakeAmplitude * this.game.ticker.deltaScaled
 
         // Steer
-        const steer = this.game.player.steering * this.steeringAmplitude
+        // Retain low-speed manoeuvrability while softening steering once the
+        // car is moving quickly. Boost still turns, but with less snap.
+        const manual = !(this.game.autopilot && this.game.autopilot.active)
+        const highSpeedSteering = manual ? Math.max(0.78, 1 - Math.max(0, this.speed - 5) * 0.012) : 1
+        const steer = this.game.player.steering * this.steeringAmplitude * highSpeedSteering
 
         // Update wheels
         this.controller.setWheelSteering(0, steer)

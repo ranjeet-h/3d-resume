@@ -17,6 +17,7 @@ const { default: social } = await load('social.js')
 const { stats } = await load('facts.js')
 
 const board = (id) => boards.find(b => b.id === id)
+const projectKey = (title) => title.toLowerCase().replace(/\s*\(private\)$/, '')
 const escape = (text) => String(text).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 const list = (items) => items.length ? `<ul>${items.map(item => `<li>${escape(item)}</li>`).join('')}</ul>` : ''
 const chips = (items) => items.length ? `<p class="chips">${items.map(item => `<span>${escape(item)}</span>`).join('')}</p>` : ''
@@ -28,15 +29,19 @@ const linkedin = social.find(item => item.name === 'LinkedIn').url
 const pdf = './Ranjeet-Harishchandre-Resume.pdf'
 
 // Cards for a board: one article per page
-const cards = (id, { linkFromMeta = true } = {}) => board(id).pages.map(page =>
+const cards = (id, seenTitles, { linkFromMeta = true } = {}) => board(id).pages.filter(page => !seenTitles.has(projectKey(page.title))).map(page =>
 {
+    seenTitles.add(projectKey(page.title))
     const meta = page.meta ?? ''
-    const repo = linkFromMeta && /^github\.com\//.test(meta) ? link('https://' + meta, meta) : (meta ? `<span class="meta">${escape(meta)}</span>` : '')
-    return `<article><h3>${escape(page.title)}</h3><p class="sub">${escape(page.subtitle)}</p>${repo ? `<p>${repo}</p>` : ''}${list(page.bullets)}${chips(page.chips ?? [])}</article>`
+    const repoUrl = /^(github\.com|zenodo\.org)\//.test(meta) ? `https://${meta}` : null
+    const repo = linkFromMeta && repoUrl ? link(repoUrl, meta) : (meta ? `<span class="meta">${escape(meta)}</span>` : '')
+    const extraLinks = (page.links ?? []).map(item => link(item.url, item.label)).join(' · ')
+    const links = [ repo, extraLinks ].filter(Boolean).join(' · ')
+    return `<article><h3>${escape(page.title)}</h3><p class="sub">${escape(page.subtitle)}</p>${links ? `<p>${links}</p>` : ''}${list(page.bullets)}${chips(page.chips ?? [])}</article>`
 }).join('\n')
 
 const about = board('about').pages[0]
-const summary = 'Senior Full Stack Engineer with 5.5 years of experience building scalable, production web applications with React, Next.js and TypeScript. Strong in reusable component architecture, state management, data fetching and caching, web performance, accessibility (WCAG), API integration and AI-enabled product features. Full stack with Node.js, FastAPI and MongoDB, and open-source systems work in Rust.'
+const summary = 'Senior Full Stack Engineer with 5.5 years of experience building production web applications with React, Next.js and TypeScript. Redesigned a recruiting application form used by 1M+ people every week and currently builds frontend features for a HIPAA-compliant healthcare platform. Strong in component architecture, performance, accessibility (WCAG), APIs and AI-enabled product features. Full-stack experience includes Node.js, FastAPI and MongoDB, with open-source systems work in Rust.'
 
 const jobs = Object.entries(career).reverse().map(([ key, job ]) =>
 {
@@ -44,21 +49,34 @@ const jobs = Object.entries(career).reverse().map(([ key, job ]) =>
     return `<article><h3>${escape(job.role)}, ${escape(job.company)}</h3><p class="sub">${escape(detail.dates)} · ${escape(detail.location)}</p>${list(detail.bullets)}${chips(detail.tech)}</article>`
 }).join('\n')
 
-const featured = projects.map(project =>
+const seenProjectTitles = new Set()
+// Preserve dedicated Research and Open-source lab sections before broader collections.
+const research = cards('research', seenProjectTitles)
+const labTools = lab.filter(tool => !seenProjectTitles.has(projectKey(tool.title))).map(tool =>
 {
-    const url = project.url ? link(project.url) : '<span class="meta">Private repository</span>'
-    return `<article><h3>${escape(project.title)}</h3><p class="sub">${escape(project.card.tagline)}</p><p>${url}</p>${list(project.card.facts)}${chips(project.card.stack)}</article>`
-}).join('\n')
-
-const labTools = lab.map(tool =>
-{
+    seenProjectTitles.add(projectKey(tool.title))
     const url = tool.url ? link(tool.url) : ''
     return `<article><h3>${escape(tool.title)}</h3><p class="sub">${escape(tool.card.tagline)}</p>${url ? `<p>${url}</p>` : ''}${list(tool.card.facts)}${chips(tool.card.stack)}</article>`
 }).join('\n')
 
+// Keep Narrator in Research while the other featured work leads the project list.
+const featured = projects.filter(project => project.title !== 'Narrator').map(project =>
+{
+    seenProjectTitles.add(projectKey(project.title))
+    const url = project.url ? link(project.url) : '<span class="meta">Private repository</span>'
+    return `<article><h3>${escape(project.title)}</h3><p class="sub">${escape(project.card.tagline)}</p><p>${url}</p>${list(project.card.facts)}${chips(project.card.stack)}</article>`
+}).join('\n')
+
+const apps = cards('apps', seenProjectTitles)
+const moreWork = cards('moreWork', seenProjectTitles)
+const sideProjects = cards('sideProjects', seenProjectTitles)
+
 const skillCards = board('skills').pages.map(page => `<article><h3>${escape(page.title)}</h3>${list(page.bullets)}</article>`).join('\n')
 const education = board('education').pages.map(page => `<article><h3>${escape(page.title)}</h3><p class="sub">${escape(page.subtitle)}</p><p>${escape(page.meta)}</p></article>`).join('\n')
 const numbers = stats.map(stat => `<li><strong>${escape(stat.value)}</strong> ${escape(stat.label)} <span class="meta">(${escape(stat.source)})</span></li>`).join('')
+const section = (id, title, content, hasContent = true) => hasContent && content.trim()
+    ? `<section aria-labelledby="${id}"><h2 id="${id}">${title}</h2>${content}</section>`
+    : ''
 
 const jsonLd = {
     '@context': 'https://schema.org',
@@ -150,27 +168,11 @@ footer { padding: 1rem 1.25rem 3rem; color: var(--muted); font-size: .95rem }
     <h2 id="impact">Impact in numbers</h2>
     <ul class="numbers">${numbers}</ul>
   </section>
-  <section aria-labelledby="projects">
-    <h2 id="projects">Featured projects</h2>
-    <div class="grid">${featured}</div>
-  </section>
-  <section aria-labelledby="apps">
-    <h2 id="apps">Apps</h2>
-    <p class="meta">Private repositories are listed by description only.</p>
-    <div class="grid">${cards('apps')}</div>
-  </section>
-  <section aria-labelledby="more">
-    <h2 id="more">More work and side projects</h2>
-    <div class="grid">${cards('moreWork')}${cards('sideProjects')}</div>
-  </section>
-  <section aria-labelledby="lab">
-    <h2 id="lab">Open-source lab</h2>
-    <div class="grid">${labTools}</div>
-  </section>
-  <section aria-labelledby="research">
-    <h2 id="research">Research</h2>
-    <div class="grid">${cards('research')}</div>
-  </section>
+  ${section('projects', 'Featured projects', `<div class="grid">${featured}</div>`, !!featured)}
+  ${section('apps', 'Apps', `<p class="meta">Private repositories are listed by description only.</p><div class="grid">${apps}</div>`, !!apps)}
+  ${section('more', 'More work and side projects', `<div class="grid">${moreWork}${sideProjects}</div>`, !!(moreWork || sideProjects))}
+  ${section('lab', 'Open-source lab', `<div class="grid">${labTools}</div>`, !!labTools)}
+  ${section('research', 'Research', `<div class="grid">${research}</div>`, !!research)}
   <section aria-labelledby="skills">
     <h2 id="skills">Skills</h2>
     <div class="grid">${skillCards}</div>

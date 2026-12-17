@@ -14,7 +14,7 @@ export function roundedRect(c, x, y, w, h, r)
 
 export function wrapText(c, text, maxWidth)
 {
-    const words = text.split(' ')
+    const words = String(text).trim().split(/\s+/)
     const lines = []
     let line = ''
 
@@ -33,6 +33,18 @@ export function wrapText(c, text, maxWidth)
         lines.push(line)
 
     return lines
+}
+
+function fitText(c, text, maxWidth, fontFamily, weight, initialSize, minimumSize = 22)
+{
+    let size = initialSize
+    c.font = `${weight} ${size}px ${fontFamily}`
+    while(c.measureText(text).width > maxWidth && size > minimumSize)
+    {
+        size -= 2
+        c.font = `${weight} ${size}px ${fontFamily}`
+    }
+    return size
 }
 
 /**
@@ -81,19 +93,19 @@ export function drawInfoCard(c, W, H, content, { panel = true, page = 0, total =
     c.textAlign = 'left'
 
     c.fillStyle = '#ffffff'
-    c.font = '700 62px "Pally-Bold", "Nunito", sans-serif'
+    fitText(c, title, maxWidth, '"Pally-Bold", "Nunito", sans-serif', 700, 62)
     c.fillText(title, left, y)
 
     y += 50
     c.fillStyle = accent
-    c.font = '700 38px "Pally-Bold", "Nunito", sans-serif'
+    fitText(c, subtitle, maxWidth, '"Pally-Bold", "Nunito", sans-serif', 700, 42)
     c.fillText(subtitle, left, y)
 
     if(meta && bullets.length)
     {
         y += 42
         c.fillStyle = 'rgba(255, 255, 255, 0.6)'
-        c.font = '500 32px "Pally-Medium", "Nunito", sans-serif'
+        c.font = '500 34px "Pally-Medium", "Nunito", sans-serif'
         c.fillText(meta, left, y)
     }
     else if(meta)
@@ -143,8 +155,8 @@ export function drawInfoCard(c, W, H, content, { panel = true, page = 0, total =
         return by
     }
 
-    let size = 34
-    while(size > 22 && layoutBullets(size, false) > chipsTop - 16)
+    let size = 38
+    while(size > 26 && layoutBullets(size, false) > chipsTop - 16)
         size -= 2
     layoutBullets(size, true)
 

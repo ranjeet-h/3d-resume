@@ -17,6 +17,7 @@ export class Player
         this.state = Player.STATE_DEFAULT
         this.accelerating = 0
         this.steering = 0
+        this.keyboardSteering = 0
         this.boosting = 0
         this.braking = 0
         this.suspensions = ['low', 'low', 'low', 'low']
@@ -468,6 +469,7 @@ export class Player
 
     respawn(respawnName = null, callback = null)
     {
+        this.game.notifications.clear()
         this.game.overlay.show(() =>
         {
             if(typeof callback === 'function')
@@ -561,6 +563,20 @@ export class Player
             this.steering -= 1
         if(this.game.inputs.actions.get('left').active)
             this.steering += 1
+
+        // Keyboard steering has a short ramp and a quicker release so taps
+        // remain responsive without making sustained turns feel twitchy.
+        if(this.game.inputs.mode === Inputs.MODE_MOUSEKEYBOARD && !(this.game.autopilot && this.game.autopilot.active))
+        {
+            const rate = this.steering === 0 ? 18 : 10
+            const amount = Math.min(1, this.game.ticker.deltaScaled * rate)
+            this.keyboardSteering += (this.steering - this.keyboardSteering) * amount
+            if(Math.abs(this.keyboardSteering) < 0.015 && this.steering === 0)
+                this.keyboardSteering = 0
+            this.steering = this.keyboardSteering
+        }
+        else
+            this.keyboardSteering = this.steering
 
         // Gamepad joystick
         if(this.steering === 0 && this.game.inputs.gamepad.joysticks.left.active)

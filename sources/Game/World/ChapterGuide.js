@@ -1,12 +1,13 @@
 import * as THREE from 'three/webgpu'
-import { color, vec4 } from 'three/tsl'
 import { Game } from '../Game.js'
 import chaptersData from '../../data/chapters.js'
 import routeData from '../../data/route.js'
 
 const TRAIL_SPACING = 3.4 // Distance (m) between two ground arrows
 const TRAIL_MARGIN = 5 // No arrows this close to a chapter stop
-const START_SIGN = { x: 43.6, z: 36.2 } // On the pavement right of the spawn point, clear of the letters
+const START_SIGN = { x: 42.6, z: 34.8 } // Open pavement above the start pad, clear of the About board and the name letters
+const LANDING = { x: 39.55, z: 37.8, heading: 0.34 }
+const PROJECT_PADS = [ 29.4, 31.45, 33.5, 35.55, 37.6 ].map(x => ({ x, z: 16 }))
 
 /**
  * Soft guidance through the 7 chapters (nothing is locked):
@@ -25,7 +26,11 @@ export class ChapterGuide
         this.group.visible = false
         this.game.scene.add(this.group)
 
-        this.legs = routeData.map(leg => this.createLeg(leg))
+        this.legs = routeData.map((leg, index) => this.createLeg(index === 0 ? {
+            ...leg,
+            // Start the visual cue on the actual landing and follow the clear +X/-Z departure lane.
+            points: [ [ LANDING.x, LANDING.z ], [ 42.5, 36.8 ], [ 46.2, 34.7 ], ...leg.points.slice(3) ]
+        } : leg))
 
         this.setMaterials()
         this.setTrail()
@@ -70,17 +75,20 @@ export class ChapterGuide
 
     setMaterials()
     {
-        const accent = color('#8a3ff0')
-
-        this.trailMaterial = new THREE.MeshBasicNodeMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide })
-        this.trailMaterial.outputNode = vec4(accent.mul(1.5), 0.92)
+        const groundMaterial = (hex, opacity = 1) => new THREE.MeshBasicMaterial({
+            color: hex, transparent: opacity < 1, opacity, depthWrite: false,
+            polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide, toneMapped: false
+        })
+        this.trailInk = groundMaterial('#211d24', 0.96)
+        this.trailCream = groundMaterial('#fff0d6')
+        this.trailAccent = groundMaterial('#ffb84a')
 
         this.materials = {
-            post: new THREE.MeshLambertNodeMaterial({ color: '#4b2a86' }),
-            stripe: new THREE.MeshLambertNodeMaterial({ color: '#ffd35a' }),
-            beam: new THREE.MeshLambertNodeMaterial({ color: '#2a1f45' }),
-            wood: new THREE.MeshLambertNodeMaterial({ color: '#d99a55' }),
-            woodDark: new THREE.MeshLambertNodeMaterial({ color: '#8f5a2c' }),
+            post: new THREE.MeshLambertNodeMaterial({ color: '#252129' }),
+            stripe: new THREE.MeshLambertNodeMaterial({ color: '#ffb84a' }),
+            beam: new THREE.MeshLambertNodeMaterial({ color: '#211d24' }),
+            wood: new THREE.MeshLambertNodeMaterial({ color: '#e7d7bb' }),
+            woodDark: new THREE.MeshLambertNodeMaterial({ color: '#252129' }),
         }
     }
 
@@ -88,24 +96,22 @@ export class ChapterGuide
 
     setTrail()
     {
-        // Double chevron lying on the ground, pointing to local -Z
-        const shape = new THREE.Shape()
-        shape.moveTo(0, 0.95)
-        shape.lineTo(0.62, 0.3)
-        shape.lineTo(0.42, 0.1)
-        shape.lineTo(0, 0.52)
-        shape.lineTo(-0.42, 0.1)
-        shape.lineTo(-0.62, 0.3)
-        shape.closePath()
-        const second = new THREE.Shape()
-        second.moveTo(0, 0.4)
-        second.lineTo(0.62, -0.25)
-        second.lineTo(0.42, -0.45)
-        second.lineTo(0, -0.03)
-        second.lineTo(-0.42, -0.45)
-        second.lineTo(-0.62, -0.25)
-        second.closePath()
-        const geometry = new THREE.ShapeGeometry([ shape, second ]).rotateX(-Math.PI * 0.5)
+        // High contrast rally arrows lie flat on the ground, pointing to local -Z.
+        const makeArrow = (scale = 1) =>
+        {
+            const shape = new THREE.Shape()
+            shape.moveTo(0, 0.98 * scale)
+            shape.lineTo(0.74 * scale, 0.12 * scale)
+            shape.lineTo(0.34 * scale, 0.12 * scale)
+            shape.lineTo(0.34 * scale, -0.52 * scale)
+            shape.lineTo(-0.34 * scale, -0.52 * scale)
+            shape.lineTo(-0.34 * scale, 0.12 * scale)
+            shape.lineTo(-0.74 * scale, 0.12 * scale)
+            shape.closePath()
+            return new THREE.ShapeGeometry(shape).rotateX(-Math.PI * 0.5)
+        }
+        const outerGeometry = makeArrow()
+        const innerGeometry = makeArrow(0.57)
 
         this.trail = []
         const dummy = new THREE.Object3D()
@@ -114,12 +120,21 @@ export class ChapterGuide
         {
             const spots = []
             for(let d = TRAIL_MARGIN; d < leg.length - TRAIL_MARGIN; d += TRAIL_SPACING)
-                spots.push(leg.at(d))
+            {
+                const spot = leg.at(d)
+                if(PROJECT_PADS.some(pad => Math.hypot(pad.x - spot.x, pad.z - spot.z) < 1.7))
+                    continue
+                spots.push(spot)
+            }
 
-            const mesh = new THREE.InstancedMesh(geometry, this.trailMaterial, Math.max(spots.length, 1))
+            const mesh = new THREE.InstancedMesh(outerGeometry, this.trailCream, Math.max(spots.length, 1))
+            const inlay = new THREE.InstancedMesh(innerGeometry, this.trailAccent, Math.max(spots.length, 1))
             mesh.frustumCulled = false
             mesh.visible = false
-            mesh.renderOrder = 2
+            mesh.renderOrder = 3
+            inlay.frustumCulled = false
+            inlay.visible = false
+            inlay.renderOrder = 4
 
             spots.forEach((spot, i) =>
             {
@@ -128,12 +143,19 @@ export class ChapterGuide
                 dummy.scale.setScalar(1)
                 dummy.updateMatrix()
                 mesh.setMatrixAt(i, dummy.matrix)
+                dummy.position.y = 0.085
+                dummy.updateMatrix()
+                inlay.setMatrixAt(i, dummy.matrix)
+                dummy.position.y = 0.07
             })
             mesh.count = spots.length
+            inlay.count = spots.length
 
             this.group.add(mesh)
-            this.trail.push({ mesh, spots, dummy })
+            this.group.add(inlay)
+            this.trail.push({ mesh, inlay, spots, dummy })
         }
+        this.setLaunchPad()
     }
 
     updateTrail(time)
@@ -146,6 +168,7 @@ export class ChapterGuide
             // Only the leg that leads to the chapter that is next
             const active = index > 0 && i === index - 1
             leg.mesh.visible = active
+            leg.inlay.visible = active
             if(!active)
                 return
 
@@ -160,9 +183,68 @@ export class ChapterGuide
                 dummy.scale.setScalar(scale)
                 dummy.updateMatrix()
                 leg.mesh.setMatrixAt(k, dummy.matrix)
+                dummy.position.y = 0.085
+                dummy.updateMatrix()
+                leg.inlay.setMatrixAt(k, dummy.matrix)
+                dummy.position.y = 0.07
             })
             leg.mesh.instanceMatrix.needsUpdate = true
+            leg.inlay.instanceMatrix.needsUpdate = true
         })
+    }
+
+    setLaunchPad()
+    {
+        const pad = new THREE.Group()
+        pad.position.set(LANDING.x, 0.035, LANDING.z)
+        // Match the spawn's local +X forward axis to a ground lane pointing toward the clear road.
+        pad.rotation.y = Math.atan2(-Math.cos(LANDING.heading), Math.sin(LANDING.heading))
+
+        // One transparent texture keeps every pad mark on a single plane, avoiding sorting seams.
+        const canvas = document.createElement('canvas')
+        canvas.width = 512
+        canvas.height = 960
+        const c = canvas.getContext('2d')
+        c.clearRect(0, 0, canvas.width, canvas.height)
+        c.strokeStyle = '#211d24'
+        c.lineWidth = 42
+        c.strokeRect(48, 238, 416, 430)
+        c.strokeStyle = '#fff0d6'
+        c.lineWidth = 14
+        c.strokeRect(48, 238, 416, 430)
+        c.fillStyle = '#ffb84a'
+        c.fillRect(68, 650, 376, 14)
+
+        const cell = 47
+        for(let row = 0; row < 2; row++)
+            for(let column = 0; column < 8; column++)
+                if((row + column) % 2 === 0)
+                {
+                    c.fillStyle = '#fff0d6'
+                    c.fillRect(68 + column * cell, 594 + row * 27, cell, 27)
+                }
+
+        c.fillStyle = '#fff0d6'
+        c.fillRect(126, 72, 12, 182)
+        c.fillRect(374, 72, 12, 182)
+        c.fillStyle = '#ffb84a'
+        for(let y = 74; y < 254; y += 50)
+            c.fillRect(250, y, 12, 25)
+
+        const texture = new THREE.CanvasTexture(canvas)
+        texture.colorSpace = THREE.SRGBColorSpace
+        texture.anisotropy = 4
+        const material = new THREE.MeshBasicMaterial({
+            map: texture, transparent: true, depthWrite: false, toneMapped: false,
+            polygonOffset: true, polygonOffsetFactor: -2, side: THREE.DoubleSide
+        })
+        const marking = new THREE.Mesh(new THREE.PlaneGeometry(4.1, 7.7), material)
+        marking.rotation.x = -Math.PI * 0.5
+        marking.position.set(0, 0.055, -2.35)
+        marking.renderOrder = 2
+        pad.add(marking)
+
+        this.group.add(pad)
     }
 
     // ---------- Start sign ----------
@@ -192,37 +274,54 @@ export class ChapterGuide
 
         // Plank with text and an arrow that points along the route
         const canvas = document.createElement('canvas')
-        canvas.width = 640
-        canvas.height = 240
+        canvas.width = 900
+        canvas.height = 300
         const c = canvas.getContext('2d')
-        c.fillStyle = '#ffd35a'
-        c.fillRect(0, 0, 640, 240)
-        c.fillStyle = '#8f5a2c'
-        c.fillRect(0, 0, 640, 12)
-        c.fillRect(0, 228, 640, 12)
-        c.fillStyle = '#2a1f45'
+        c.fillStyle = '#211d24'
+        c.fillRect(0, 0, 900, 300)
+        c.strokeStyle = '#fff0d6'
+        c.lineWidth = 12
+        c.strokeRect(9, 9, 882, 282)
+        c.fillStyle = '#ffb84a'
+        c.fillRect(24, 24, 18, 252)
+        c.beginPath()
+        c.arc(112, 150, 58, 0, Math.PI * 2)
+        c.fill()
+        c.fillStyle = '#211d24'
+        c.font = '700 56px "Pally-Bold", "Nunito", sans-serif'
+        c.textAlign = 'center'
+        c.textBaseline = 'middle'
+        c.fillText('01', 112, 151)
         c.textAlign = 'left'
-        c.textBaseline = 'alphabetic'
-        c.font = '700 96px "Pally-Bold", "Nunito", sans-serif'
-        c.fillText('START', 36, 112)
-        c.fillText('HERE', 36, 206)
-        c.fillStyle = '#6a2fd0'
-        c.font = '700 54px "Pally-Bold", "Nunito", sans-serif'
-        c.fillText('7 chapters', 360, 112)
-        c.font = '500 44px "Pally-Medium", "Nunito", sans-serif'
-        c.fillText('follow the arrows', 360, 170)
+        c.fillStyle = '#fff0d6'
+        c.font = '700 78px "Pally-Bold", "Nunito", sans-serif'
+        c.fillText('START HERE', 202, 126)
+        c.fillStyle = '#ffb84a'
+        c.font = '700 34px "Nunito", sans-serif'
+        c.fillText('FOLLOW THE RALLY LINE', 208, 216)
+        c.fillStyle = '#fff0d6'
+        c.beginPath()
+        c.moveTo(824, 92)
+        c.lineTo(858, 150)
+        c.lineTo(824, 208)
+        c.lineTo(824, 176)
+        c.lineTo(780, 176)
+        c.lineTo(780, 124)
+        c.lineTo(824, 124)
+        c.closePath()
+        c.fill()
         const texture = new THREE.CanvasTexture(canvas)
         texture.colorSpace = THREE.SRGBColorSpace
         texture.anisotropy = 4
 
         const material = new THREE.MeshBasicNodeMaterial({ map: texture, toneMapped: false })
-        const plank = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 0.975), material)
+        const plank = new THREE.Mesh(new THREE.PlaneGeometry(3.1, 1.22), material)
         plank.position.set(0, 2.0, 0.17)
         group.add(plank)
-        addBox(2.7, 1.05, 0.16, this.materials.wood, 0, 2.0, 0)
+        addBox(3.22, 1.32, 0.16, this.materials.beam, 0, 2.0, 0)
 
         // Arrow: a flat cone on the ground pointing along the route
-        const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.2, 3).rotateX(Math.PI * 0.5), this.trailMaterial)
+        const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.2, 3).rotateX(Math.PI * 0.5), this.trailAccent)
         arrow.position.set(0, 0.1, 0)
         arrow.rotation.y = Math.atan2(-spot.dx, -spot.dz) - group.rotation.y + Math.PI
         arrow.scale.set(1, 0.2, 1)

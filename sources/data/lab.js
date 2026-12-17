@@ -13,7 +13,7 @@ export default [
             tagline: 'Fast, sortable 128-bit identifiers',
             why: 'One ID format that is fast, sortable and works across Rust, JavaScript and Python',
             stack: [ 'Rust core', 'JavaScript / TypeScript', 'Python' ],
-            facts: [ '~19M ops/sec on Node.js, ~1.2M on Python', 'Outperforms UUIDv4 and ULID in benchmarks' ],
+            facts: [ '~19M ops/sec on Node.js, ~1.2M on Python', 'Outperformed UUIDv4 and ULID in project benchmarks' ],
         }
     },
     {

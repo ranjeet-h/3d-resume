@@ -68,7 +68,7 @@
             <div class="js-overlay overlay"></div>
             <div class="list">
                 <button data-name="interact" class="js-button interact">Interact</button>
-                <button data-name="unstuck" class="js-button unstuck">Unstuck</button>
+                <button data-name="unstuck" class="js-button unstuck" title="Move to the closest safe respawn" aria-label="Unstuck: move to the closest safe respawn">Unstuck</button>
                 <button data-name="previous" class="js-button previous"></button>
                 <button data-name="next" class="js-button next"></button>
                 <button data-name="open" class="js-button open"></button>
@@ -280,7 +280,7 @@
                                             </td>
                                             <td>
                                                 <button class="js-respawn button is-small has-tooltip">
-                                                    <div class="tooltip">Teleports you to the closest respawn</div>
+                                                    <div class="tooltip">Stuck or flipped? Teleports you to the closest safe respawn. Press R while driving.</div>
                                                     Respawn
                                                 </button>
                                             </td>
@@ -391,7 +391,7 @@
                                                         </tr>
                                                         <tr>
                                                             <td><span class="key">R</span></td>
-                                                            <td>Respawn</td>
+                                                            <td>Respawn (touch: Unstuck or Menu → Respawn)</td>
                                                         </tr>
                                                         <tr>
                                                             <td><span class="key">NUM KEYS</span>/<span class="key">NUM PAD</span></td>

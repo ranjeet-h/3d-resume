@@ -26,10 +26,10 @@ export class ImpactPlaza
         this.monuments = []
         this.popped = false
 
-        // Respawn point in front of the row (map pin and chapter list)
+        // Stable parking on the approach to the row (map pin and chapter list).
         this.game.respawns.items.set('impactPlaza', {
             name: 'impactPlaza',
-            position: new THREE.Vector3(IMPACT_PLAZA.x + 1.5, 4, IMPACT_PLAZA.z + 4),
+            position: new THREE.Vector3(64.6, 4, 32.1),
             rotation: - Math.PI * 0.75,
             pinOnly: true
         })
@@ -113,27 +113,61 @@ export class ImpactPlaza
             c.textAlign = 'center'
             c.textBaseline = 'alphabetic'
             c.fillStyle = accent
-            c.font = '700 80px "Pally-Bold", "Nunito", sans-serif'
-            c.fillText(source, canvas.width / 2, 112)
+            let sourceSize = 80
+            c.font = `700 ${sourceSize}px "Pally-Bold", "Nunito", sans-serif`
+            while(c.measureText(source).width > canvas.width - 48 && sourceSize > 38)
+            {
+                sourceSize -= 2
+                c.font = `700 ${sourceSize}px "Pally-Bold", "Nunito", sans-serif`
+            }
+            c.fillText(source, canvas.width / 2, 112, canvas.width - 48)
 
             c.fillStyle = '#ffffff'
-            c.font = '500 50px "Pally-Medium", "Nunito", sans-serif'
-            const words = label.split(' ')
-            const lines = []
-            let line = ''
-            for(const word of words)
+            const maxWidth = canvas.width - 48
+            const wrap = (fontSize) =>
             {
-                const test = line ? `${line} ${word}` : word
-                if(c.measureText(test).width > canvas.width - 50 && line)
+                c.font = `500 ${fontSize}px "Pally-Medium", "Nunito", sans-serif`
+                const lines = []
+                let line = ''
+                for(const word of label.split(/\s+/))
                 {
-                    lines.push(line)
-                    line = word
+                    const test = line ? `${line} ${word}` : word
+                    if(c.measureText(test).width <= maxWidth)
+                        line = test
+                    else if(line)
+                    {
+                        lines.push(line)
+                        line = word
+                    }
+                    else
+                    {
+                        // Keep an unusually long word inside the label instead of clipping it.
+                        let part = ''
+                        for(const character of word)
+                        {
+                            if(c.measureText(part + character).width > maxWidth && part)
+                            {
+                                lines.push(part)
+                                part = character
+                            }
+                            else
+                                part += character
+                        }
+                        line = part
+                    }
                 }
-                else
-                    line = test
+                if(line) lines.push(line)
+                return lines
             }
-            lines.push(line)
-            lines.forEach((text, i) => c.fillText(text, canvas.width / 2, 186 + i * 56))
+            let fontSize = 50
+            let lines = wrap(fontSize)
+            while(fontSize > 30 && lines.length * fontSize * 1.08 > canvas.height - 160)
+            {
+                fontSize -= 2
+                lines = wrap(fontSize)
+            }
+            const lineGap = fontSize * 1.08
+            lines.forEach((text, i) => c.fillText(text, canvas.width / 2, 166 + i * lineGap, maxWidth))
 
             texture.needsUpdate = true
         }

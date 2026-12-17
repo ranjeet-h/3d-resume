@@ -21,7 +21,7 @@ const stops = [
     { id: 'work', x: 35.8, z: 17.6 },
     { id: 'lab', x: 17.9, z: 18.8 },
     { id: 'skills', x: 15.6, z: 36.4 },
-    { id: 'proof', x: 65, z: 28 },
+    { id: 'proof', x: 61.9, z: 32.6 },
     { id: 'hire', x: 25.7, z: -14.5 },
 ]
 
@@ -67,7 +67,7 @@ for(let j = 0; j < N; j++)
 const { default: boards } = await import(path.join(root, 'sources/data/boards.js'))
 const obstacles = [
     ...boards.map(board => ({ x: board.x, z: board.z, r: 4.2 })),
-    { x: 43.6, z: 36.2, r: 2.2 }, // Start here sign
+    { x: 39.3, z: 43.4, r: 1.8 }, // Start here sign
     { x: 7, z: 34.6, r: 2.2 }, // Skills forge rack sign
     { x: 10.5, z: 31.5, r: 3.2 }, // Cookie oven
     { x: 70.2, z: 26.6, r: 3.8 }, // GitHub wall
@@ -243,8 +243,18 @@ const round = (value) => Math.round(value * 10) / 10
 const legs = []
 for(let k = 0; k < stops.length - 1; k++)
 {
-    const raw = astar(stops[k], stops[k + 1])
-    const points = simplify(raw, 0.9)
+    // The departure lane avoids the explosive shortcut, and Proof parks on the clear approach
+    // beside the plaza rather than on the sculpture itself.
+    const from = stops[k]
+    const to = stops[k + 1]
+    const via = k === 0 ? [ { x: 50.1, z: 34.09 } ] : []
+    const checkpoints = [ from, ...via, to ]
+    const raw = []
+    for(let segment = 0; segment < checkpoints.length - 1; segment++)
+        raw.push(...astar(checkpoints[segment], checkpoints[segment + 1]).slice(segment ? 1 : 0))
+    let points = simplify(raw, 0.9)
+    if(from.id === 'proof' && to.id === 'hire')
+        points = points.filter(([ x, z ]) => !(Math.abs(x - 63) < 0.2 && Math.abs(z - 34.9) < 0.2))
     legs.push({ from: stops[k].id, to: stops[k + 1].id, points: points.map(([ x, z ]) => [ round(x), round(z) ]) })
     console.log(`${stops[k].id} -> ${stops[k + 1].id}: ${raw.length} cells, ${points.length} waypoints`)
 }

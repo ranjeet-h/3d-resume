@@ -22,6 +22,7 @@ export class SkillForge
 
         this.total = allSkills.length
         this.forged = this.load() // Number of skills discovered so far (persisted)
+        this.lastForged = this.forged ? allSkills[this.forged - 1] : null
         this.tokens = []
         this.materialCache = new Map()
 
@@ -175,6 +176,7 @@ export class SkillForge
         if(isNew)
         {
             this.forged++
+            this.lastForged = skill
             this.save()
             this.updateRack()
             this.area.counter.value = this.forged
@@ -292,33 +294,41 @@ export class SkillForge
         c.textAlign = 'left'
         c.textBaseline = 'alphabetic'
         c.fillStyle = '#ffffff'
-        c.font = '700 58px "Pally-Bold", "Nunito", sans-serif'
-        c.fillText('Skills Forge', 36, 74)
+        c.font = '700 48px "Pally-Bold", "Nunito", sans-serif'
+        c.fillText('Skills Forge', 36, 58)
 
         c.textAlign = 'right'
         c.fillStyle = '#ffd35a'
-        c.fillText(`${this.forged} / ${this.total}`, width - 36, 74)
+        c.font = '700 40px "Pally-Bold", "Nunito", sans-serif'
+        c.fillText(`${this.forged} / ${this.total}`, width - 36, 58)
+
+        c.textAlign = 'left'
+        c.fillStyle = this.lastForged?.accent ?? 'rgba(255, 255, 255, 0.68)'
+        c.font = '700 28px "Pally-Bold", "Nunito", sans-serif'
+        c.fillText(this.lastForged ? `Forged: ${this.lastForged.name}` : 'Forge a token at the oven', 36, 102)
 
         const counts = this.countByCategory
-        const rowHeight = 118
+        const rowHeight = 74
         categories.forEach((category, i) =>
         {
-            const y = 120 + i * rowHeight
+            const y = 122 + i * rowHeight
             const count = counts[category.id] ?? 0
+            const complete = count === category.skills.length
 
             c.textAlign = 'left'
             c.fillStyle = '#ffffff'
-            c.font = '700 38px "Pally-Bold", "Nunito", sans-serif'
-            c.fillText(category.title, 36, y + 30)
+            c.font = '700 31px "Pally-Bold", "Nunito", sans-serif'
+            c.fillText(`${category.title}${complete ? '  ✓' : ''}`, 36, y + 25)
 
             c.textAlign = 'right'
             c.fillStyle = category.accent
-            c.fillText(`${count} / ${category.skills.length}`, width - 36, y + 30)
+            c.font = '700 29px "Pally-Bold", "Nunito", sans-serif'
+            c.fillText(`${count} / ${category.skills.length}`, width - 36, y + 25)
 
             c.fillStyle = 'rgba(255, 255, 255, 0.14)'
-            c.fillRect(36, y + 48, width - 72, 18)
+            c.fillRect(36, y + 37, width - 72, 14)
             c.fillStyle = category.accent
-            c.fillRect(36, y + 48, (width - 72) * count / category.skills.length, 18)
+            c.fillRect(36, y + 37, (width - 72) * count / category.skills.length, 14)
         })
 
         this.rack.texture.needsUpdate = true
