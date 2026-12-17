@@ -148,64 +148,55 @@ export default [
         respawn: { x: 5, z: 42, rotation: 0 }, // drives straight out
         pages: [
             {
-                title: 'Excalidraw Local',
-                subtitle: 'Local-first diagramming desktop workspace',
-                meta: 'github.com/ranjeet-h/excalidraw-local',
+                title: 'This 3D résumé',
+                subtitle: 'Built on Bruno Simon\'s folio-2025 (MIT)',
+                meta: 'github.com/ranjeet-h/3d-resume',
                 bullets: [
-                    'React 19, TypeScript, Tauri 2 and Rust.',
-                    'Tabs, native file operations, autosave, session recovery, exports and macOS packaging.'
+                    'The engine, physics and miniature world are Bruno Simon\'s, with about 95% of his code kept.',
+                    'Added résumé boards read in the world, chapters, an auto tour, project, skill and impact areas and a plain HTML résumé.',
+                    'About a quarter of the current source code is new, with tests that run the game in a real browser.'
                 ],
-                chips: [ 'Tauri', 'React 19', 'Rust' ]
+                chips: [ 'Three.js', 'WebGPU', 'Rapier' ]
             },
             {
-                title: 'lipic-js',
-                subtitle: 'Transliteration library, TypeScript + WebAssembly',
-                meta: 'github.com/ranjeet-h/lipic-js',
+                title: 'SciNotepad',
+                subtitle: 'A notepad that solves equations as you type',
+                meta: 'github.com/ranjeet-h/sci-editor',
                 bullets: [
-                    'Web text inputs in 27 Indian and South Asian languages.',
-                    'npm, CDN, self-hosted and JavaScript fallback modes.'
+                    'Spots an equation ending in = and shows the result.',
+                    'Scientific functions, matrices and calculus through mathjs.'
                 ],
-                chips: [ 'TypeScript', 'WebAssembly', 'npm' ]
+                chips: [ 'React', 'TypeScript', 'mathjs' ]
             },
             {
-                title: 'VS Code Extension Manager',
-                subtitle: 'Developer tool',
-                meta: 'github.com/ranjeet-h/vsc-extension-manager',
+                title: 'Can I Eat',
+                subtitle: 'Packaged food in India, explained',
+                meta: 'github.com/ranjeet-h/can-i-eat',
                 bullets: [
-                    'Exports and imports extensions and JSONC settings across VS Code, Cursor and VSCodium.',
-                    'Editor detection, selective install, progress, cancellation and logs.'
+                    'Search a product to see its ingredients, nutrition and diet compatibility.',
+                    'Built with React and Supabase.'
                 ],
-                chips: [ 'VS Code', 'Cursor', 'VSCodium' ]
+                chips: [ 'React', 'Supabase', 'TanStack Query' ]
             },
             {
-                title: 'ag-grid-open',
-                subtitle: 'TypeScript-first AG Grid Community wrapper',
-                meta: 'github.com/ranjeet-h/ag-grid-open',
+                title: 'Ruscraper',
+                subtitle: 'Web scraper written in Rust',
+                meta: 'github.com/ranjeet-h/rust-based-scrapper',
                 bullets: [
-                    'Layered packages with React examples.',
-                    'Rust/WebAssembly hot paths, parity validation and automated performance benchmarks.'
+                    'Axum backend service using Firecrawl and SQLite.',
+                    'egui frontend that compiles to native and WebAssembly.'
                 ],
-                chips: [ 'TypeScript', 'Rust', 'WebAssembly' ]
+                chips: [ 'Rust', 'Axum', 'egui' ]
             },
             {
-                title: 'LAN Chat',
-                subtitle: 'Peer-to-peer chat in Rust',
-                meta: 'github.com/ranjeet-h/LAN-chat-app-rust',
+                title: 'Algo-Visualized',
+                subtitle: 'Data structures you can watch',
+                meta: 'github.com/ranjeet-h/algo-visualizer',
                 bullets: [
-                    'mDNS discovery and direct TCP messaging.',
-                    'Tokio async daemon over Unix sockets, separate from the egui frontend.'
+                    'Interactive views of arrays, linked lists, stacks, queues, hash tables and trees.',
+                    'Built with React, TypeScript, Vite and D3.'
                 ],
-                chips: [ 'Rust', 'Tokio', 'egui' ]
-            },
-            {
-                title: 'ROHO',
-                subtitle: 'Proof-of-work blockchain in Rust',
-                meta: 'github.com/ranjeet-h/roho-rh-blockchain',
-                bullets: [
-                    'BLAKE3 hashing, Schnorr/secp256k1 signatures and a UTXO ledger.',
-                    'Axum REST API.'
-                ],
-                chips: [ 'Rust', 'Axum', 'BLAKE3' ]
+                chips: [ 'React', 'TypeScript', 'D3' ]
             }
         ]
     },
@@ -226,17 +217,6 @@ export default [
                     'Built for human review, never for automated hiring decisions.'
                 ],
                 chips: [ 'macOS', 'Local-first', 'CLI' ]
-            },
-            {
-                title: 'Provenance',
-                subtitle: 'Local-first academic text-reuse detection',
-                meta: 'github.com/ranjeet-h/provenance',
-                bullets: [
-                    'Compares selected submissions and reference work, and links every match to its source passage.',
-                    'Pairwise and per-student evidence in one review session.',
-                    'Exports signed reports and reference archives, the decision stays human.'
-                ],
-                chips: [ 'Rust', 'Desktop', 'Local-first' ]
             },
             {
                 title: 'Credaryn',
@@ -282,27 +262,6 @@ export default [
                 ],
                 chips: [ 'Android', 'Encryption', 'Offline' ]
             },
-            {
-                title: 'GID-128',
-                subtitle: 'Open-source sortable ID library',
-                meta: 'github.com/ranjeet-h/giga-id',
-                bullets: [
-                    'Rust core with JavaScript/TypeScript and Python bindings for 128-bit identifiers.',
-                    'Project benchmarks report about 19M ops/sec on Node.js and 1.2M on Python, with results dependent on runtime and test setup.',
-                    'Measured ahead of UUIDv4 and ULID in the project benchmarks.'
-                ],
-                chips: [ 'Rust', 'TypeScript', 'Python' ]
-            },
-            {
-                title: 'rh-mi-icon-data',
-                subtitle: 'Published npm CLI and React runtime',
-                meta: 'github.com/ranjeet-h/rh-mi-icon-data',
-                bullets: [
-                    'Material Symbols load on demand through GitHub and jsDelivr instead of bundling full icon sets.',
-                    'Deterministic releases use Git tags.'
-                ],
-                chips: [ 'npm', 'React', 'CLI' ]
-            }
         ]
     },
     {
@@ -333,17 +292,6 @@ export default [
                     'Performance testing and a production tuning benchmark matrix.'
                 ],
                 chips: [ 'Rust', 'MCP', 'Search' ]
-            },
-            {
-                title: 'CloudRAID',
-                subtitle: 'Multi-cloud deployment platform',
-                meta: 'Private repository',
-                bullets: [
-                    'CLI, REST/gRPC control plane and operations dashboard in one monorepo.',
-                    'Cost intelligence, rollback and threshold-driven failover across AWS, GCP, Azure and Cloudflare.',
-                    'Deploys images, Dockerfile or Compose apps, or Go, Node, Python, Java, .NET and Rust sources.'
-                ],
-                chips: [ 'Go', 'Multi-cloud', 'Failover' ]
             },
             {
                 title: 'Temple Breakout',

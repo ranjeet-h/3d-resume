@@ -9,7 +9,7 @@ test.beforeAll(async({ browser }) =>
 {
     page = await browser.newPage()
     await page.goto('/?lite')
-    await page.waitForFunction(() => !!window.game, null, { timeout: 60_000, polling: 500 })
+    await page.waitForFunction(() => !!window.game?.reveal, null, { timeout: 60_000, polling: 500 })
 
     for(let i = 0; i < 40; i++)
     {

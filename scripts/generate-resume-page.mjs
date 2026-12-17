@@ -97,6 +97,11 @@ const html = `<!DOCTYPE html>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Ranjeet Harishchandre, Senior Full Stack Engineer: resume</title>
+<meta property="og:title" content="Ranjeet Harishchandre, Senior Full Stack Engineer">
+<meta property="og:type" content="profile">
+<meta property="og:url" content="https://ranjeet-h.github.io/3d-resume/resume/">
+<meta property="og:image" content="https://ranjeet-h.github.io/3d-resume/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Resume of Ranjeet Harishchandre, Senior Full Stack Engineer. 5.5 years with React, Next.js and TypeScript. Plain-text version of the 3D resume.">
 <meta name="theme-color" content="#ffffff">
 <link rel="icon" href="../favicons/favicon.svg" type="image/svg+xml">

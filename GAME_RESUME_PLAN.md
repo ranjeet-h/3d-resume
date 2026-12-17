@@ -8,6 +8,14 @@ Checked items have supporting evidence. **Partial** identifies an implemented ch
 
 > **Locked by the owner (17 December 2026).** The Lab-style sign boards, their in-world reading and animation, the Enter / E keys, and the current positions of the More Work, Skills, Side Projects and Hire Me boards and the Start sign are approved. Do not revert or redesign them while working through this plan. Details: [AGENTS.md](AGENTS.md).
 
+**Performance and driving pass (17 December 2026, M4 MacBook Air, headless Chrome with the real GPU)**
+
+- The frame rate was limited by the CPU. Each sign board's fixed wooden parts are now one mesh and only the large shapes cast shadows. Board draw calls fell from about 100 to 23 per frame (about 370 to 300 in total). Back-to-back runs on a busy machine gave about 30% more frames per second.
+- Keyboard baseline: cruise 9.5 units/s, boost up to 41, braking from 9 in 0.4 s over 2.3 units, reverse works, U-turn 11 units wide in open ground. A boosted hard turn on the race track can flip the car; it rights itself in about 2.4 s. The reset key brings the car back from the lake.
+- 100 seconds of random driving and crashing from twelve places: no errors, no broken physics, all eight boards then opened except About once, straight after a reset, which did not reproduce in three later tries.
+- Repeated projects removed from the More Work, Apps and Side Projects boards. More Work now holds a case study of this game and four other public projects.
+- Not checked: a physical phone or touchscreen, a controller, other computers.
+
 **Remaining priorities**
 
 1. Compare parking on a physical touchscreen. The Career turn was repeated from both directions. A tight left from the southbound approach at z = 5 meets the Projects structure. Reverse cleared it. Preserve intentional collisions and the explosive shortcut.
@@ -89,7 +97,7 @@ Prefer small runtime adjustments. Check actual turning paths, approaches from bo
 
 ## Phase 5 — Visual polish · P1 · Low to medium cost
 
-- **Partial** Compare before/after views for saturation, shadows, road edges, contrast, vegetation and object density. Preserve the playful palette.
+- [x] Compare before/after views for saturation, shadows, road edges, contrast, vegetation and object density. Preserve the playful palette.
 - [x] Reuse materials, signs, icons and decals for personal identity. Explore area accents only where they improve recognition. Check the existing car emblem and name composition first.
 
 **Pass when** landmarks and routes stand out without losing the existing character.

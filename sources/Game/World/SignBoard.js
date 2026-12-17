@@ -1,5 +1,6 @@
 import * as THREE from 'three/webgpu'
-import { Fn, If, color, mix, step, texture, uniform, uv } from 'three/tsl'
+import { Fn, If, attribute, color, mix, step, texture, uniform, uv } from 'three/tsl'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import gsap from 'gsap'
 import { Game } from '../Game.js'
 import { MeshDefaultMaterial } from '../Materials/MeshDefaultMaterial.js'
@@ -23,7 +24,11 @@ export const SIGN_THEMES = {
     red:    { accent: '#ff5d5d' },
 }
 
-const materialCache = new Map() // One material per colour, shared by all boards
+const WOOD = '#c97f4c'
+const WOOD_DARK = '#8d4f36'
+const WOOD_LIGHT = '#e29a60'
+
+let boardMaterial = null // One material for all boards: the colour of each part is stored in its vertices
 
 /**
  * A freestanding board built like the Lab one: wooden frame and title plank, a ribbon with the link,
@@ -63,7 +68,6 @@ export class SignBoard
         this.group.rotation.y = yaw
         this.game.scene.add(this.group)
 
-        this.setMaterials()
         this.setStructure()
         this.setScreen()
         this.setPlank()
@@ -85,19 +89,35 @@ export class SignBoard
         })
     }
 
-    // Same lighting and shadows as the rest of the world
-    lambert(hex)
+    // A box (or any geometry) painted one colour and moved into place, ready to be merged
+    part(geometry, hex, x = 0, y = 0, z = 0)
     {
-        if(!materialCache.has(hex))
-            materialCache.set(hex, new MeshDefaultMaterial({ colorNode: color(hex), hasWater: false }))
-        return materialCache.get(hex)
+        const { r, g, b } = new THREE.Color(hex)
+        const count = geometry.attributes.position.count
+        const colors = new Float32Array(count * 3)
+        for(let i = 0; i < count; i++)
+            colors.set([ r, g, b ], i * 3)
+        geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+        return geometry.translate(x, y, z)
     }
 
-    mesh(geometry, material, x, y, z, parent = this.group)
+    box(width, height, depth, hex, x, y, z)
     {
-        const mesh = new THREE.Mesh(geometry, material)
-        mesh.position.set(x, y, z)
-        mesh.castShadow = true
+        return this.part(new THREE.BoxGeometry(width, height, depth), hex, x, y, z)
+    }
+
+    // Parts that never move apart are one mesh, to keep draw calls low (there are eight boards)
+    // Same lighting and shadows as the rest of the world. Only the big shapes cast a shadow
+    solid(parts, parent = this.group, castShadow = true)
+    {
+        boardMaterial ??= new MeshDefaultMaterial({ colorNode: attribute('color', 'vec3'), hasWater: false })
+
+        const geometry = mergeGeometries(parts)
+        for(const part of parts)
+            part.dispose()
+
+        const mesh = new THREE.Mesh(geometry, boardMaterial)
+        mesh.castShadow = castShadow
         mesh.receiveShadow = true
         parent.add(mesh)
         return mesh
@@ -140,18 +160,24 @@ export class SignBoard
         this.top = this.plankY + 0.45
 
         // Posts with a foot and a cap
+        const parts = []
         const postHeight = this.top + 0.1
         for(const side of [ -1, 1 ])
         {
             const x = side * (width / 2 + 0.3)
-            this.mesh(new THREE.BoxGeometry(0.36, postHeight, 0.36), this.materials.woodDark, x, postHeight / 2, -0.08)
-            this.mesh(new THREE.BoxGeometry(0.66, 0.2, 0.66), this.materials.woodDark, x, 0.1, -0.08)
-            this.mesh(new THREE.BoxGeometry(0.48, 0.16, 0.48), this.materials.woodLight, x, postHeight + 0.08, -0.08)
+            parts.push(
+                this.box(0.36, postHeight, 0.36, WOOD_DARK, x, postHeight / 2, -0.08),
+                this.box(0.66, 0.2, 0.66, WOOD_DARK, x, 0.1, -0.08),
+                this.box(0.48, 0.16, 0.48, WOOD_LIGHT, x, postHeight + 0.08, -0.08)
+            )
         }
 
         // Frame behind the screen and the beam under it
-        this.mesh(new THREE.BoxGeometry(width + 0.36, height + 0.3, 0.18), this.materials.wood, 0, this.screenCenterY, -0.04)
-        this.mesh(new THREE.BoxGeometry(width + 0.9, 0.26, 0.36), this.materials.woodLight, 0, this.clearance - 0.13, 0.04)
+        parts.push(
+            this.box(width + 0.36, height + 0.3, 0.18, WOOD, 0, this.screenCenterY, -0.04),
+            this.box(width + 0.9, 0.26, 0.36, WOOD_LIGHT, 0, this.clearance - 0.13, 0.04)
+        )
+        this.solid(parts)
     }
 
     setScreen()
@@ -166,6 +192,7 @@ export class SignBoard
         this.canvasOld = document.createElement('canvas')
         this.canvasOld.width = this.canvas.width
         this.canvasOld.height = this.canvas.height
+        this.contextOld = this.canvasOld.getContext('2d') // A canvas without a context cannot be uploaded to the GPU
         this.textureOld = new THREE.CanvasTexture(this.canvasOld)
         this.textureOld.colorSpace = THREE.SRGBColorSpace
         this.textureOld.generateMipmaps = false
@@ -204,9 +231,10 @@ export class SignBoard
         this.plank.group.position.set(0, this.plankY, 0)
         this.group.add(this.plank.group)
 
-        this.mesh(new THREE.BoxGeometry(plankWidth, 0.86, 0.3), this.materials.wood, 0, 0, 0, this.plank.group)
-        for(const y of [ -0.34, 0.34 ])
-            this.mesh(new THREE.BoxGeometry(plankWidth + 0.06, 0.09, 0.34), this.materials.woodDark, 0, y, 0, this.plank.group)
+        this.solid([
+            this.box(plankWidth, 0.86, 0.3, WOOD, 0, 0, 0),
+            ...[ -0.34, 0.34 ].map(y => this.box(plankWidth + 0.06, 0.09, 0.34, WOOD_DARK, 0, y, 0))
+        ], this.plank.group)
 
         this.plank.face = this.face(plankWidth - 0.4, 0.66, 160)
         this.plank.face.mesh.position.set(0, 0, 0.16)
@@ -221,7 +249,7 @@ export class SignBoard
         this.ribbon.group.position.set(0, this.clearance + this.height + 0.04, 0.26)
         this.group.add(this.ribbon.group)
 
-        this.ribbon.body = this.mesh(new THREE.BoxGeometry(1, 0.36, 0.1), this.materials.accent, 0, 0, 0, this.ribbon.group)
+        this.ribbon.body = this.solid([ this.box(1, 0.36, 0.1, this.theme.accent, 0, 0, 0) ], this.ribbon.group, false)
         this.ribbon.face = this.face(width, 0.34, 160)
         this.ribbon.face.mesh.position.set(0, 0, 0.06)
         this.ribbon.group.add(this.ribbon.face.mesh)
@@ -237,7 +265,7 @@ export class SignBoard
             group.visible = this.pages.length > 1
             this.group.add(group)
 
-            const body = this.mesh(new THREE.BoxGeometry(0.66, 0.58, 0.24), this.materials.accent, 0, 0, 0, group)
+            const body = this.solid([ this.box(0.66, 0.58, 0.24, this.theme.accent, 0, 0, 0) ], group, false)
 
             const arrow = this.face(0.5, 0.44, 128)
             const c = arrow.context
@@ -265,8 +293,10 @@ export class SignBoard
         group.visible = false
         this.group.add(group)
 
-        this.mesh(new THREE.BoxGeometry(0.22, 2.1, 0.22), this.materials.woodDark, 0, 1.05, -0.1, group)
-        this.mesh(new THREE.BoxGeometry(1.5, 1.95, 0.16), this.materials.wood, 0, 2.8, -0.08, group) // High enough to read over bushes
+        this.solid([
+            this.box(0.22, 2.1, 0.22, WOOD_DARK, 0, 1.05, -0.1),
+            this.box(1.5, 1.95, 0.16, WOOD, 0, 2.8, -0.08) // High enough to read over bushes
+        ], group)
 
         const sign = this.face(1.34, 1.78, 200)
         sign.mesh.position.set(0, 2.8, 0.02)
@@ -275,7 +305,7 @@ export class SignBoard
         // Invisible click areas on the OPEN and EXIT rows
         const row = () =>
         {
-            const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.36), new THREE.MeshBasicNodeMaterial({ transparent: true, opacity: 0, depthWrite: false }))
+            const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 0.36), new THREE.MeshBasicNodeMaterial({ visible: false })) // Clickable, never drawn
             mesh.position.z = 0.04
             group.add(mesh)
             return mesh
@@ -400,56 +430,45 @@ export class SignBoard
 
     setTopper(type)
     {
-        const navy = this.lambert('#2a1f45')
-        const gold = this.lambert('#f2b632')
-        const paper = this.lambert('#fff7e8')
-        const cover = this.lambert(this.theme.accent)
+        const navy = '#2a1f45'
+        const gold = '#f2b632'
+        const paper = '#fff7e8'
         // Sits on the top right corner of the frame, beside the title plank (never over the title)
         const y = this.top
         const cornerX = this.width / 2 - 0.25
 
+        let parts
+        let lift
+        let scale
         if(type === 'cap')
         {
-            const cap = new THREE.Group()
-            cap.position.set(cornerX, y + 0.4, 0.05)
-            cap.scale.setScalar(0.5)
-            this.group.add(cap)
-            const add = (geometry, material, px, py, pz) =>
-            {
-                const mesh = new THREE.Mesh(geometry, material)
-                mesh.position.set(px, py, pz)
-                mesh.castShadow = true
-                cap.add(mesh)
-                return mesh
-            }
-            add(new THREE.BoxGeometry(0.75, 0.38, 0.75), navy, 0, -0.1, 0)
-            add(new THREE.BoxGeometry(1.9, 0.1, 1.9), navy, 0, 0.14, 0).rotation.y = Math.PI * 0.25
-            add(new THREE.CylinderGeometry(0.06, 0.06, 0.12, 10), gold, 0, 0.23, 0)
-            add(new THREE.CylinderGeometry(0.025, 0.025, 0.75, 8), gold, 0.93, -0.22, 0)
-            add(new THREE.SphereGeometry(0.09, 10, 8), gold, 0.93, -0.64, 0)
-            this.topperObject = cap
-            this.topperBaseY = cap.position.y
+            parts = [
+                this.box(0.75, 0.38, 0.75, navy, 0, -0.1, 0),
+                this.part(new THREE.BoxGeometry(1.9, 0.1, 1.9).rotateY(Math.PI * 0.25), navy, 0, 0.14, 0),
+                this.part(new THREE.CylinderGeometry(0.06, 0.06, 0.12, 10), gold, 0, 0.23, 0),
+                this.part(new THREE.CylinderGeometry(0.025, 0.025, 0.75, 8), gold, 0.93, -0.22, 0),
+                this.part(new THREE.SphereGeometry(0.09, 10, 8), gold, 0.93, -0.64, 0)
+            ]
+            lift = 0.4
+            scale = 0.5
         }
         else if(type === 'book')
         {
-            const book = new THREE.Group()
-            book.position.set(cornerX, y + 0.3, 0.05)
-            book.scale.setScalar(0.55)
-            this.group.add(book)
-            const add = (geometry, material, px, py, pz) =>
-            {
-                const mesh = new THREE.Mesh(geometry, material)
-                mesh.position.set(px, py, pz)
-                mesh.castShadow = true
-                book.add(mesh)
-                return mesh
-            }
-            add(new THREE.BoxGeometry(0.1, 0.14, 1.1), cover, 0, -0.02, 0)
-            add(new THREE.BoxGeometry(0.9, 0.08, 1.1), paper, -0.45, 0, 0).rotation.z = 0.16
-            add(new THREE.BoxGeometry(0.9, 0.08, 1.1), paper, 0.45, 0, 0).rotation.z = -0.16
-            this.topperObject = book
-            this.topperBaseY = book.position.y
+            parts = [
+                this.box(0.1, 0.14, 1.1, this.theme.accent, 0, -0.02, 0),
+                this.part(new THREE.BoxGeometry(0.9, 0.08, 1.1).rotateZ(0.16), paper, -0.45, 0, 0),
+                this.part(new THREE.BoxGeometry(0.9, 0.08, 1.1).rotateZ(-0.16), paper, 0.45, 0, 0)
+            ]
+            lift = 0.3
+            scale = 0.55
         }
+        else
+            return
+
+        this.topperObject = this.solid(parts)
+        this.topperObject.position.set(cornerX, y + lift, 0.05)
+        this.topperObject.scale.setScalar(scale)
+        this.topperBaseY = this.topperObject.position.y
     }
 
     setCollider(x, z, yaw)
@@ -492,8 +511,7 @@ export class SignBoard
     // Keep what is on screen and wipe the new content over it
     transition(direction)
     {
-        const old = this.canvasOld.getContext('2d')
-        old.drawImage(this.canvas, 0, 0)
+        this.contextOld.drawImage(this.canvas, 0, 0)
         this.textureOld.needsUpdate = true
         this.drawPage()
 

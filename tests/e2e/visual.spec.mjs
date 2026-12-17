@@ -229,7 +229,7 @@ test('more work board (projects), all pages', async() =>
 {
     await goToRespawn('board-moreWork')
     const count = await page.evaluate(() => window.game.world.signBoards.byId.get('moreWork').pages.length)
-    expect(count).toBe(6)
+    expect(count).toBe(5)
     for(let i = 0; i < count; i++)
     {
         await setPage('moreWork', i)
@@ -240,8 +240,8 @@ test('more work board (projects), all pages', async() =>
 })
 
 for(const [ id, label, expected, titles ] of [
-    [ 'apps', 'apps and tools board', 8, [ 'GID-128', 'rh-mi-icon-data' ] ],
-    [ 'sideProjects', 'side projects board', 8, [] ],
+    [ 'apps', 'apps and tools board', 5, [ 'Resume Grader', 'Credaryn' ] ],
+    [ 'sideProjects', 'side projects board', 7, [] ],
 ])
 {
     test(`${label}, every project page`, async() =>
