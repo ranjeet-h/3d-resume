@@ -78,7 +78,7 @@ export class Audio
             autoplay: (this.initiated && options.autoplay) ?? false,
             loop: options.loop ?? false,
             volume: options.volume ?? 0.5,
-            preload: options.preload ?? true,
+            preload: options.preload ?? false,
             onloaderror: () =>
             {
                 console.error(`Audio > Load error > ${options.path}`, options)
@@ -98,7 +98,7 @@ export class Audio
         item.lastPlay = -Infinity
         item.onPlaying = options.onPlaying ?? null
         item.onPlay = options.onPlay ?? null
-        item.loaded = options.preload ?? true
+        item.loaded = options.preload ?? false
         item.autoplay = options.autoplay ?? false
         item.playing = (this.initiated && options.autoplay) ?? false
         item.id = group.items.length
@@ -142,6 +142,34 @@ export class Audio
         group.items.push(item)
 
         return item
+    }
+
+    // Sounds are not needed to start, so they download after the game is ready, one by one, while the visitor reads the intro
+    preloadAll()
+    {
+        const queue = []
+        this.groups.forEach((group) =>
+        {
+            for(const item of group.items)
+            {
+                if(!item.loaded)
+                    queue.push(item)
+            }
+        })
+
+        const next = () =>
+        {
+            const item = queue.shift()
+            if(!item)
+                return
+            if(!item.loaded)
+            {
+                item.loaded = true
+                item.howl.load()
+            }
+            window.setTimeout(next, 120)
+        }
+        next()
     }
 
     setPlaylist()
@@ -722,6 +750,10 @@ export class Audio
                 {
                     item.onPlaying(item)
                 }
+
+                // Sounds that haven't started loading are skipped: Howler queues every call made on them, and the queue would grow each frame
+                if(!item.loaded)
+                    continue
 
                 // Positional and distance fade
                 let distanceFadeMultiplier = 1

@@ -51,6 +51,7 @@ import { Map } from './Map.js'
 import { Chapters } from './Chapters.js'
 import { ResumePassport } from './ResumePassport.js'
 import { Autopilot } from './Autopilot.js'
+import { BootStatus } from './BootStatus.js'
 
 export class Game
 {
@@ -67,11 +68,28 @@ export class Game
 
         Game.instance = this
 
-        this.init()
+        BootStatus.start()
+        this.init().catch((error) =>
+        {
+            // A failed module (like the physics engine's wasm file) can't be fetched again in the same page, so the
+            // first failure reloads the page once by itself, which is what a visitor would do. Later failures show the message.
+            let retried = false
+            try { retried = sessionStorage.getItem('boot-retried') === '1' } catch {}
+            if(!retried)
+            {
+                try { sessionStorage.setItem('boot-retried', '1') } catch {}
+                BootStatus.setProgress(0.99, 'A file did not download. Trying again…')
+                console.error('Game > Failed to start, reloading once', error)
+                window.setTimeout(() => window.location.reload(), 800)
+                return
+            }
+            BootStatus.fail(error)
+        })
     }
 
     async init()
     {
+        performance.mark('game:init')
         // Setup
         this.domElement = document.querySelector('.game')
         this.canvasElement = this.domElement.querySelector('.js-canvas')
@@ -96,6 +114,8 @@ export class Game
         this.menu = new Menu()
         this.rendering = new Rendering()
         await this.rendering.setRenderer()
+        performance.mark('game:renderer')
+        BootStatus.setProgress(0.1)
 
         const compressed = !!import.meta.env.VITE_COMPRESSED
         const compressedModelSuffix = compressed ? '-compressed' : ''
@@ -110,6 +130,8 @@ export class Game
             [ 'paletteTexture',             `palette.${compressedTextureExtension}${cb}`,                   compressedTextureFormat, (resource) => { resource.minFilter = THREE.NearestFilter; resource.magFilter = THREE.NearestFilter; resource.generateMipmaps = false; resource.colorSpace = THREE.SRGBColorSpace; } ],
 
         ])
+        performance.mark('game:resources-1')
+        BootStatus.setProgress(0.2)
         this.options = new Options()
         this.respawns = new Respawns(import.meta.env.VITE_PLAYER_SPAWN || 'landing')
         this.view = new View()
@@ -127,10 +149,13 @@ export class Game
         this.materials = new Materials()
         this.objects = new Objects()
         this.explosions = new Explosions()
+        performance.mark('game:world-created')
         this.world = new World()
+        performance.mark('game:world')
+        this.world.intro.updateProgress(this.loadProgress ?? 0)
 
         // Load and init RAPIER
-        const rapierPromise = import('@dimforge/rapier3d')
+        const rapierPromise = Game.importWithRetry(() => import('@dimforge/rapier3d'))
 
         // Load rest of resources
         const resourcesPromise = this.resourcesLoader.load(
@@ -175,11 +200,16 @@ export class Game
             ],
             (toLoad, total) =>
             {
-                this.world.intro.updateProgress(1 - toLoad / total)
+                const loaded = 1 - toLoad / total
+                this.loadProgress = loaded
+                this.world?.intro?.updateProgress(loaded)
+                BootStatus.setProgress(0.2 + loaded * 0.75)
             }
         )
 
         const [ newResources, RAPIER ] = await Promise.all([ resourcesPromise, rapierPromise ])
+        performance.mark('game:resources-2')
+        BootStatus.setProgress(0.96, 'Building the world…')
         this.RAPIER = RAPIER
         this.resources = { ...newResources, ...this.resources }
 
@@ -203,19 +233,45 @@ export class Game
         this.resumePassport = new ResumePassport()
         this.autopilot = new Autopilot()
 
+        performance.mark('game:objects')
+        BootStatus.setProgress(0.98, 'Warming up the graphics…')
         // Pre-render if quality high
         if(this.quality.level === 0 && this.rendering.renderer.backend.isWebGPUBackend)
             PreRenderer.render()
+        performance.mark('game:prerender')
 
         this.ticker.wait(3, () =>
         {
             this.reveal.updateStep(0)
+            performance.mark('game:ready')
+            BootStatus.done()
+            try { sessionStorage.removeItem('boot-retried') } catch {}
+            this.resourcesLoader.releaseDeferred()
+            this.audio.preloadAll()
         })
 
         // Debug achievement
         if(this.debug.active)
         {
             this.achievements.setProgress('debug', 1)
+        }
+    }
+
+    // Dynamic import that tries again when the first attempt fails
+    static async importWithRetry(load, retries = 3)
+    {
+        for(let tries = 0; ; tries++)
+        {
+            try
+            {
+                return await load()
+            }
+            catch(error)
+            {
+                if(tries >= retries)
+                    throw error
+                await new Promise(resolve => window.setTimeout(resolve, 700 * (tries + 1)))
+            }
         }
     }
 

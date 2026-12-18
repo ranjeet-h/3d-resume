@@ -31,6 +31,7 @@
     
     <link rel="stylesheet" href="./style/index.styl">
 
+
     <link rel="icon" type="image/png" href="/favicons/favicon-96x96.png" sizes="96x96" />
     <link rel="icon" type="image/svg+xml" href="/favicons/favicon.svg" loading="lazy" />
     <link rel="shortcut icon" href="/favicons/favicon.ico" />
@@ -65,6 +66,13 @@
         <div class="font pally" data-font="500 20px Pally-Medium"> </div>
     </div>
     
+    <div class="boot js-boot" role="status" aria-live="polite">
+        <div class="boot-track"><i class="boot-bar js-boot-bar"></i></div>
+        <p class="boot-text js-boot-text">Loading the 3D résumé…</p>
+        <button class="boot-reload js-boot-reload" type="button" hidden>Reload</button>
+        <a class="boot-plain" href="./resume/">Or read the plain résumé</a>
+    </div>
+
     <div class="game">
 
         <canvas class="js-canvas" role="img" aria-label="Interactive 3D resume. Drive a car with the arrow keys or WASD. A plain-text version is available through the skip link."></canvas>
